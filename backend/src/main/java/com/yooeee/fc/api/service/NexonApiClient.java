@@ -1,0 +1,82 @@
+package com.yooeee.fc.api.service;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.yooeee.fc.api.exception.ApiException;
+import com.yooeee.fc.config.NexonProperties;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Service;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
+import org.springframework.web.client.HttpStatusCodeException;
+import org.springframework.web.client.RestTemplate;
+import org.springframework.web.util.UriComponentsBuilder;
+
+import java.net.URI;
+
+@Service
+public class NexonApiClient {
+
+    private final RestTemplate restTemplate;
+    private final NexonProperties properties;
+
+    public NexonApiClient(RestTemplate restTemplate, NexonProperties properties) {
+        this.restTemplate = restTemplate;
+        this.properties = properties;
+    }
+
+    public JsonNode get(String path) {
+        return get(path, new LinkedMultiValueMap<>());
+    }
+
+    public JsonNode get(String path, MultiValueMap<String, String> queryParams) {
+        validateApiKey();
+
+        URI uri = UriComponentsBuilder.fromHttpUrl(properties.getBaseUrl())
+                .path(path)
+                .queryParams(queryParams)
+                .build()
+                .encode()
+                .toUri();
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("x-nxopen-api-key", properties.getApiKey().trim());
+        headers.setAccept(java.util.List.of(MediaType.APPLICATION_JSON));
+
+        try {
+            ResponseEntity<JsonNode> response = restTemplate.exchange(
+                    uri, HttpMethod.GET, new HttpEntity<>(headers), JsonNode.class);
+            return response.getBody();
+        } catch (HttpStatusCodeException exception) {
+            throw mapException(exception);
+        } catch (Exception exception) {
+            throw new ApiException(org.springframework.http.HttpStatus.BAD_GATEWAY,
+                    "넥슨 API에 연결할 수 없습니다.");
+        }
+    }
+
+    private void validateApiKey() {
+        if (properties.getApiKey() == null || properties.getApiKey().isBlank()) {
+            throw new ApiException(org.springframework.http.HttpStatus.INTERNAL_SERVER_ERROR,
+                    "NEXON_API_KEY 환경변수가 설정되지 않았습니다.");
+        }
+    }
+
+    private ApiException mapException(HttpStatusCodeException exception) {
+        return switch (exception.getStatusCode().value()) {
+            case 400 -> new ApiException(org.springframework.http.HttpStatus.BAD_REQUEST,
+                    "넥슨 API 요청 파라미터를 확인해 주세요.");
+            case 403 -> new ApiException(org.springframework.http.HttpStatus.BAD_GATEWAY,
+                    "넥슨 API 키가 유효하지 않거나 API 접근 권한이 없습니다.");
+            case 404 -> new ApiException(org.springframework.http.HttpStatus.NOT_FOUND,
+                    "요청한 FC 온라인 데이터를 찾을 수 없습니다.");
+            case 429 -> new ApiException(org.springframework.http.HttpStatus.TOO_MANY_REQUESTS,
+                    "넥슨 API 호출 한도를 초과했습니다. 잠시 후 다시 시도해 주세요.");
+            default -> new ApiException(org.springframework.http.HttpStatus.BAD_GATEWAY,
+                    "넥슨 API에서 응답을 받지 못했습니다.");
+        };
+    }
+}
