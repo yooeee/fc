@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 400" role="img" aria-labelledby="title description">
+  <title id="title">선수 이미지 없음</title>
+  <desc id="description">선수 이미지를 불러오지 못했을 때 표시하는 중립 아바타</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#273136"/>
+      <stop offset="1" stop-color="#0d1214"/>
+    </linearGradient>
+    <linearGradient id="avatar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#dbe2df"/>
+      <stop offset="1" stop-color="#87938f"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="400" fill="url(#background)"/>
+  <circle cx="160" cy="184" r="76" fill="none" stroke="#00de5a" stroke-opacity=".45"/>
+  <circle cx="160" cy="157" r="44" fill="url(#avatar)"/>
+  <path d="M75 341c10-73 42-111 85-111s75 38 85 111z" fill="url(#avatar)"/>
+  <path d="M116 142c9-31 27-47 49-47s40 16 49 47c-15-12-31-17-49-17s-34 5-49 17z" fill="#65716e" opacity=".8"/>
+  <path d="M101 341h118" stroke="#00de5a" stroke-opacity=".7" stroke-width="3"/>
+</svg>
+

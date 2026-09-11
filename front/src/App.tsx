@@ -77,11 +77,23 @@ function formatMetric(value: number | null, maximumFractionDigits = 2): string {
   return value.toLocaleString('ko-KR', { maximumFractionDigits })
 }
 
+const playerPlaceholderImage = '/images/player-placeholder.svg'
+
+function usePlayerPlaceholder(image: HTMLImageElement) {
+  if (image.dataset.placeholderFallback === 'true') {
+    image.style.display = 'none'
+    return
+  }
+
+  image.dataset.placeholderFallback = 'true'
+  image.alt = '선수 이미지 없음'
+  image.src = playerPlaceholderImage
+}
+
 function handlePlayerImageError(event: SyntheticEvent<HTMLImageElement>, playerId: number | string) {
   const image = event.currentTarget
   if (image.dataset.baseImageFallback === 'true') {
-    image.style.display = 'none'
-    image.parentElement?.classList.add('is-missing')
+    usePlayerPlaceholder(image)
     return
   }
 
@@ -92,8 +104,7 @@ function handlePlayerImageError(event: SyntheticEvent<HTMLImageElement>, playerI
 function handlePlayerActionImageError(event: SyntheticEvent<HTMLImageElement>, playerId: number | string) {
   const image = event.currentTarget
   if (image.dataset.baseImageFallback === 'true') {
-    image.style.display = 'none'
-    image.parentElement?.classList.add('is-missing')
+    usePlayerPlaceholder(image)
     return
   }
 
@@ -656,7 +667,7 @@ function PlayerGoalRanking({ ranking }: { ranking: PlayerShotSummary[] }) {
     <section className="player-goal-ranking">
       <div className="analysis-card-heading"><div><span className="eyebrow">SCORING RANKING</span><h3>선수별 득점 순위</h3></div><span>{ranking.length ? `${ranking.length}명` : '—'}</span></div>
       {!ranking.length && <div className="detail-empty">슈팅 선수 정보가 있는 경기부터 순위가 표시됩니다.</div>}
-      {ranking.length > 0 && <><div className="player-goal-highlights"><div><span>최다 득점</span><strong>{topScorer?.playerName ?? '-'}</strong><b>{topScorer?.goals ?? 0}골</b></div><div><span>최다 슈팅</span><strong>{mostShots?.playerName ?? '-'}</strong><b>{mostShots?.shots ?? 0}회</b></div><div><span>최다 유효</span><strong>{mostEffective?.playerName ?? '-'}</strong><b>{mostEffective?.effectiveShots ?? 0}회</b></div></div><div className="player-goal-list">{ranking.slice(0, 8).map((player, index) => <div className="player-goal-row" key={player.playerId}><span className="player-goal-rank">{String(index + 1).padStart(2, '0')}</span><img src={api.getPlayerActionImageUrl(player.playerId)} alt="" loading="lazy" onError={(event) => { event.currentTarget.style.display = 'none' }} /><div className="player-goal-name"><strong>{player.playerName}</strong><small>{player.shots}슈팅 · 유효 {player.effectiveShots} · 전환율 {formatMetric(player.conversion, 1)}%</small></div><b>{player.goals}<small>골</small></b></div>)}</div></>}
+      {ranking.length > 0 && <><div className="player-goal-highlights"><div><span>최다 득점</span><strong>{topScorer?.playerName ?? '-'}</strong><b>{topScorer?.goals ?? 0}골</b></div><div><span>최다 슈팅</span><strong>{mostShots?.playerName ?? '-'}</strong><b>{mostShots?.shots ?? 0}회</b></div><div><span>최다 유효</span><strong>{mostEffective?.playerName ?? '-'}</strong><b>{mostEffective?.effectiveShots ?? 0}회</b></div></div><div className="player-goal-list">{ranking.slice(0, 8).map((player, index) => <div className="player-goal-row" key={player.playerId}><span className="player-goal-rank">{String(index + 1).padStart(2, '0')}</span><img src={api.getPlayerActionImageUrl(player.playerId)} alt={`${player.playerName} 액션샷`} loading="lazy" onError={(event) => handlePlayerActionImageError(event, player.playerId)} /><div className="player-goal-name"><strong>{player.playerName}</strong><small>{player.shots}슈팅 · 유효 {player.effectiveShots} · 전환율 {formatMetric(player.conversion, 1)}%</small></div><b>{player.goals}<small>골</small></b></div>)}</div></>}
     </section>
   )
 }
@@ -754,7 +765,7 @@ function PlayerSearchPage() {
         {loading && <StatusMessage type="loading" message="선수 카드를 찾는 중입니다." />}
         {!loading && error && <StatusMessage type="error" message={error} />}
         {!loading && !error && searched && !results.length && <StatusMessage type="empty" message="검색 결과가 없습니다. 선수 이름을 조금 다르게 입력해 보세요." />}
-        {!loading && !error && results.length > 0 && <div className="player-list">{results.map((player) => <article className="player-list-row" key={player.id}><Link className="player-list-image-link" to={`/player-card/${player.id}?playerName=${encodeURIComponent(player.name)}`} aria-label={`${player.name} 선수 상세 보기`}><div className="player-list-image"><SeasonBadge player={player} seasons={seasons} className="player-list-season-badge" /><img src={api.getPlayerActionImageUrl(player.id)} alt={`${player.name} 액션샷`} loading="lazy" onError={(event) => handlePlayerActionImageError(event, player.id)} /><span className="player-list-fallback">{player.name.slice(0, 1)}</span></div></Link><div className="player-list-info"><h3>{player.name}</h3></div><div className="player-list-actions"><Link className="list-action" to={`/player-card/${player.id}?playerName=${encodeURIComponent(player.name)}`}>선수 상세 <span>↗</span></Link><Link className="list-action" to={`/rankers?playerId=${player.id}&playerName=${encodeURIComponent(player.name)}`}>랭커 비교 <span>↗</span></Link></div></article>)}</div>}
+        {!loading && !error && results.length > 0 && <div className="player-list">{results.map((player) => <article className="player-list-row" key={player.id}><Link className="player-list-image-link" to={`/player-card/${player.id}?playerName=${encodeURIComponent(player.name)}`} aria-label={`${player.name} 선수 상세 보기`}><div className="player-list-image"><img src={api.getPlayerActionImageUrl(player.id)} alt={`${player.name} 액션샷`} loading="lazy" onError={(event) => handlePlayerActionImageError(event, player.id)} /></div></Link><div className="player-list-info"><div className="player-list-name"><SeasonBadge player={player} seasons={seasons} className="player-list-season-badge" /><h3>{player.name}</h3></div></div><div className="player-list-actions"><Link className="list-action" to={`/player-card/${player.id}?playerName=${encodeURIComponent(player.name)}`}>선수 상세 <span>↗</span></Link><Link className="list-action" to={`/rankers?playerId=${player.id}&playerName=${encodeURIComponent(player.name)}`}>랭커 비교 <span>↗</span></Link></div></article>)}</div>}
         {!searched && <div className="player-search-guide"><span className="guide-symbol">⌕</span><strong>선수 이름을 입력하면<br />시즌별 카드가 나타납니다.</strong><p>선수 목록을 기준으로 시즌별 카드를 찾아드립니다.</p></div>}
       </section>
     </main>
@@ -810,7 +821,7 @@ function TradePage() {
   return (
     <main className="utility-page trade-page">
       <section className="page-shell content-header"><span className="eyebrow">TRADE HISTORY</span><h1>거래 기록을<br /><em>확인하세요.</em></h1><p>넥슨 API 키 소유자의 구매·판매 기록을 확인하는 화면입니다. 거래 API가 허용된 키에서만 사용할 수 있습니다.</p></section>
-      <section className="page-shell trade-result-section"><div className="trade-toolbar"><div className="trade-tabs" role="tablist" aria-label="거래 유형"><button type="button" className={tradeType === 'buy' ? 'is-active' : ''} onClick={() => setTradeType('buy')}>구매</button><button type="button" className={tradeType === 'sell' ? 'is-active' : ''} onClick={() => setTradeType('sell')}>판매</button></div><span>최근 20건</span></div>{loading && <StatusMessage type="loading" message="거래 기록을 불러오는 중입니다." />}{!loading && error && <StatusMessage type="error" message={error} />}{!loading && !error && !rows.length && <StatusMessage type="empty" message="표시할 거래 기록이 없습니다." />}{!loading && !error && rows.length > 0 && <div className="trade-list">{rows.map((row, index) => { const playerId = asString(getTradeValue(row, ['spid', 'spId', 'playerId'])); const playerName = playerNames[playerId] ?? '선수 정보 없음'; const date = getTradeValue(row, ['tradeDate', 'date', 'createDate']); const price = Number(getTradeValue(row, ['price', 'tradePrice', 'value', 'money'])); return <article className="trade-row" key={`${playerId}-${String(date)}-${index}`}><div className="trade-player-image">{playerId && <img src={api.getPlayerActionImageUrl(playerId)} alt="" loading="lazy" onError={(event) => { event.currentTarget.style.display = 'none' }} />}<span>FC</span></div><div className="trade-player-name"><strong>{playerName}</strong><small>{date ? formatDate(date) : '거래 일시 정보 없음'}</small></div><span className={`trade-kind ${tradeType === 'buy' ? 'is-buy' : 'is-sell'}`}>{tradeType === 'buy' ? '구매' : '판매'}</span><strong className="trade-price">{Number.isFinite(price) ? `${formatNumber(price)} BP` : '가격 정보 없음'}</strong></article>})}</div>}</section>
+      <section className="page-shell trade-result-section"><div className="trade-toolbar"><div className="trade-tabs" role="tablist" aria-label="거래 유형"><button type="button" className={tradeType === 'buy' ? 'is-active' : ''} onClick={() => setTradeType('buy')}>구매</button><button type="button" className={tradeType === 'sell' ? 'is-active' : ''} onClick={() => setTradeType('sell')}>판매</button></div><span>최근 20건</span></div>{loading && <StatusMessage type="loading" message="거래 기록을 불러오는 중입니다." />}{!loading && error && <StatusMessage type="error" message={error} />}{!loading && !error && !rows.length && <StatusMessage type="empty" message="표시할 거래 기록이 없습니다." />}{!loading && !error && rows.length > 0 && <div className="trade-list">{rows.map((row, index) => { const playerId = asString(getTradeValue(row, ['spid', 'spId', 'playerId'])); const playerName = playerNames[playerId] ?? '선수 정보 없음'; const date = getTradeValue(row, ['tradeDate', 'date', 'createDate']); const price = Number(getTradeValue(row, ['price', 'tradePrice', 'value', 'money'])); return <article className="trade-row" key={`${playerId}-${String(date)}-${index}`}><div className="trade-player-image">{playerId && <img src={api.getPlayerActionImageUrl(playerId)} alt={`${playerName} 액션샷`} loading="lazy" onError={(event) => handlePlayerActionImageError(event, playerId)} />}<span>FC</span></div><div className="trade-player-name"><strong>{playerName}</strong><small>{date ? formatDate(date) : '거래 일시 정보 없음'}</small></div><span className={`trade-kind ${tradeType === 'buy' ? 'is-buy' : 'is-sell'}`}>{tradeType === 'buy' ? '구매' : '판매'}</span><strong className="trade-price">{Number.isFinite(price) ? `${formatNumber(price)} BP` : '가격 정보 없음'}</strong></article>})}</div>}</section>
     </main>
   )
 }
@@ -917,8 +928,8 @@ function PlayerDetailPage() {
     <main className="utility-page player-detail-page">
       <div className="page-shell breadcrumb"><Link to="/players">선수 검색</Link><span>/</span><strong>{player.name}</strong></div>
       <section className="page-shell player-detail-hero">
-        <div className="player-detail-images"><div className="player-detail-image player-detail-image-main"><SeasonBadge player={player} seasons={seasons} className="player-detail-season-badge" /><img src={api.getPlayerImageUrl(player.id)} alt={`${player.name} 선수 이미지`} onError={(event) => handlePlayerImageError(event, player.id)} /><span>{player.name.slice(0, 1)}</span></div><div className="player-detail-image player-detail-image-action"><img src={api.getPlayerActionImageUrl(player.id)} alt={`${player.name} 액션 이미지`} onError={(event) => { event.currentTarget.style.display = 'none'; event.currentTarget.parentElement?.classList.add('is-missing') }} /><span>{player.name.slice(0, 1)}</span></div></div>
-        <div className="player-detail-copy"><span className="eyebrow">PLAYER CARD</span><h1>{player.name}</h1><p>선수 카드의 랭커 평균 기록을 확인할 수 있습니다.</p><div className="player-detail-controls"><label className="select-wrap">포지션<select value={selectedPosition} onChange={(event) => setSelectedPosition(Number(event.target.value))}>{positions.map((item) => <option key={getPositionId(item)} value={getPositionId(item)}>{getPositionName(item)}</option>)}</select></label><label className="select-wrap">매치 종류<select value={selectedMatchType} onChange={(event) => setSelectedMatchType(Number(event.target.value))}>{matchTypes.map((item) => <option key={getMatchTypeId(item)} value={getMatchTypeId(item)}>{getMatchTypeName(item)}</option>)}</select></label></div><div className="player-detail-actions"><Link className="primary-button" to={`/rankers?playerId=${player.id}&playerName=${encodeURIComponent(player.name)}`}>랭커 비교에 추가 ↗</Link><Link className="outline-button" to="/players">다른 선수 찾기</Link></div></div>
+        <div className="player-detail-images"><div className="player-detail-image player-detail-image-main"><img src={api.getPlayerImageUrl(player.id)} alt={`${player.name} 선수 이미지`} onError={(event) => handlePlayerImageError(event, player.id)} /></div><div className="player-detail-image player-detail-image-action"><img src={api.getPlayerActionImageUrl(player.id)} alt={`${player.name} 액션 이미지`} onError={(event) => handlePlayerActionImageError(event, player.id)} /></div></div>
+        <div className="player-detail-copy"><span className="eyebrow">PLAYER CARD</span><div className="player-detail-name"><SeasonBadge player={player} seasons={seasons} className="player-detail-season-badge" /><h1>{player.name}</h1></div><p>선수 카드의 랭커 평균 기록을 확인할 수 있습니다.</p><div className="player-detail-controls"><label className="select-wrap">포지션<select value={selectedPosition} onChange={(event) => setSelectedPosition(Number(event.target.value))}>{positions.map((item) => <option key={getPositionId(item)} value={getPositionId(item)}>{getPositionName(item)}</option>)}</select></label><label className="select-wrap">매치 종류<select value={selectedMatchType} onChange={(event) => setSelectedMatchType(Number(event.target.value))}>{matchTypes.map((item) => <option key={getMatchTypeId(item)} value={getMatchTypeId(item)}>{getMatchTypeName(item)}</option>)}</select></label></div><div className="player-detail-actions"><Link className="primary-button" to={`/rankers?playerId=${player.id}&playerName=${encodeURIComponent(player.name)}`}>랭커 비교에 추가 ↗</Link><Link className="outline-button" to="/players">다른 선수 찾기</Link></div></div>
       </section>
       <section className="page-shell player-detail-stats"><div className="section-toolbar"><SectionTitle eyebrow="RANKER DATA" title="선수 성능 요약" description="선택한 포지션과 매치 종류의 상위 랭커 평균값입니다." /><SeasonBadge player={player} seasons={seasons} className="is-compact" /></div>{rankerLoading && <StatusMessage type="loading" message="선수 랭커 기록을 불러오는 중입니다." />}{!rankerLoading && rankerError && <StatusMessage type="error" message={rankerError} />}{!rankerLoading && !rankerError && <div className="player-detail-stat-grid">{statRows.map((item) => <div className="player-detail-stat" key={item.label}><span>{item.label}</span><strong>{item.value}</strong></div>)}</div>}</section>
       <section className="page-shell player-detail-note"><span>기록 안내</span><p>선수 상세 수치는 넥슨 Open API가 제공하는 상위 랭커 평균 데이터가 있을 때 표시됩니다. 포지션과 매치 종류를 바꾸면 같은 선수의 다른 조건을 확인할 수 있습니다.</p></section>
@@ -1282,7 +1293,7 @@ function RankerInsights({ rows, selected, positions, seasons }: { rows: RankerSt
               const accuracy = shotAccuracy(row)
               const rowId = getRankerStatId(row)
               return <tr key={`${getRankerStatId(row)}-${asString(row.spPosition, String(index))}`}>
-                <td data-label="선수"><div className="ranker-player-cell"><b>{String(index + 1).padStart(2, '0')}</b>{rowId && <img src={api.getPlayerActionImageUrl(rowId)} alt="" loading="lazy" onError={(event) => { event.currentTarget.style.display = 'none' }} />}<span><strong>{rowName(row)}</strong><small>{selectedSeasons.get(rowId) ?? '랭커 평균 스탯'}</small></span></div></td>
+                <td data-label="선수"><div className="ranker-player-cell"><b>{String(index + 1).padStart(2, '0')}</b>{rowId && <img src={api.getPlayerActionImageUrl(rowId)} alt={`${rowName(row)} 액션샷`} loading="lazy" onError={(event) => handlePlayerActionImageError(event, rowId)} />}<span><strong>{rowName(row)}</strong><small>{selectedSeasons.get(rowId) ?? '랭커 평균 스탯'}</small></span></div></td>
                 <td data-label="포지션"><span className="position-pill">{rowPosition(row)}</span></td>
                 <td data-label="참여 경기">{formatMetric(getRankerValue(row, 'matchCount'), 0)}</td>
                 <td data-label="득점" className="metric-emphasis">{formatMetric(getRankerValue(row, 'goal'))}</td>
