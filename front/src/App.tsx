@@ -90,17 +90,6 @@ function usePlayerPlaceholder(image: HTMLImageElement) {
   image.src = playerPlaceholderImage
 }
 
-function handlePlayerImageError(event: SyntheticEvent<HTMLImageElement>, playerId: number | string) {
-  const image = event.currentTarget
-  if (image.dataset.baseImageFallback === 'true') {
-    usePlayerPlaceholder(image)
-    return
-  }
-
-  image.dataset.baseImageFallback = 'true'
-  image.src = api.getPlayerBaseImageUrl(playerId)
-}
-
 function handlePlayerActionImageError(event: SyntheticEvent<HTMLImageElement>, playerId: number | string) {
   const image = event.currentTarget
   if (image.dataset.baseImageFallback === 'true') {
@@ -928,10 +917,10 @@ function PlayerDetailPage() {
     <main className="utility-page player-detail-page">
       <div className="page-shell breadcrumb"><Link to="/players">선수 검색</Link><span>/</span><strong>{player.name}</strong></div>
       <section className="page-shell player-detail-hero">
-        <div className="player-detail-images"><div className="player-detail-image player-detail-image-main"><img src={api.getPlayerImageUrl(player.id)} alt={`${player.name} 선수 이미지`} onError={(event) => handlePlayerImageError(event, player.id)} /></div><div className="player-detail-image player-detail-image-action"><img src={api.getPlayerActionImageUrl(player.id)} alt={`${player.name} 액션 이미지`} onError={(event) => handlePlayerActionImageError(event, player.id)} /></div></div>
+        <div className="player-detail-images"><div className="player-detail-image player-detail-image-action"><img src={api.getPlayerActionImageUrl(player.id)} alt={`${player.name} 액션 이미지`} onError={(event) => handlePlayerActionImageError(event, player.id)} /></div></div>
         <div className="player-detail-copy"><span className="eyebrow">선수 정보</span><div className="player-detail-name"><SeasonBadge player={player} seasons={seasons} className="player-detail-season-badge" /><h1>{player.name}</h1></div><p>선수 카드와 랭커 평균 기록입니다.</p><div className="player-detail-controls"><label className="select-wrap">포지션<select value={selectedPosition} onChange={(event) => setSelectedPosition(Number(event.target.value))}>{positions.map((item) => <option key={getPositionId(item)} value={getPositionId(item)}>{getPositionName(item)}</option>)}</select></label><label className="select-wrap">매치 종류<select value={selectedMatchType} onChange={(event) => setSelectedMatchType(Number(event.target.value))}>{matchTypes.map((item) => <option key={getMatchTypeId(item)} value={getMatchTypeId(item)}>{getMatchTypeName(item)}</option>)}</select></label></div><div className="player-detail-actions"><Link className="primary-button" to={`/rankers?playerId=${player.id}&playerName=${encodeURIComponent(player.name)}`}>랭커 비교에 추가 ↗</Link><Link className="outline-button" to="/players">다른 선수 찾기</Link></div></div>
       </section>
-      <section className="page-shell player-detail-stats"><div className="section-toolbar"><SectionTitle eyebrow="랭커 기록" title="선수 성능 요약" description="선택한 포지션과 매치 종류의 평균 기록입니다." /><SeasonBadge player={player} seasons={seasons} className="is-compact" /></div>{rankerLoading && <StatusMessage type="loading" message="선수 랭커 기록을 불러오는 중입니다." />}{!rankerLoading && rankerError && <StatusMessage type="error" message={rankerError} />}{!rankerLoading && !rankerError && <div className="player-detail-stat-grid">{statRows.map((item) => <div className="player-detail-stat" key={item.label}><span>{item.label}</span><strong>{item.value}</strong></div>)}</div>}</section>
+      <section className="page-shell player-detail-stats"><div className="section-toolbar"><SectionTitle eyebrow="랭커 기록" title="선수 성능 요약" description="선택한 포지션과 매치 종류의 평균 기록입니다." /></div>{rankerLoading && <StatusMessage type="loading" message="선수 랭커 기록을 불러오는 중입니다." />}{!rankerLoading && rankerError && <StatusMessage type="error" message={rankerError} />}{!rankerLoading && !rankerError && <div className="player-detail-stat-grid">{statRows.map((item) => <div className="player-detail-stat" key={item.label}><span>{item.label}</span><strong>{item.value}</strong></div>)}</div>}</section>
     </main>
   )
 }
