@@ -1,18 +1,8 @@
-import { FormEvent, useState } from 'react'
-import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, NavLink } from 'react-router-dom'
 
 export default function Header() {
-  const [nickname, setNickname] = useState('')
   const [menuOpen, setMenuOpen] = useState(false)
-  const navigate = useNavigate()
-
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const value = nickname.trim()
-    if (!value) return
-    setMenuOpen(false)
-    navigate(`/search?nickname=${encodeURIComponent(value)}`)
-  }
 
   return (
     <header className="site-header">
@@ -49,15 +39,6 @@ export default function Header() {
           </NavLink>
         </nav>
 
-        <form className="header-search" onSubmit={submit}>
-          <span className="search-icon" aria-hidden="true">⌕</span>
-          <input
-            value={nickname}
-            onChange={(event) => setNickname(event.target.value)}
-            placeholder="닉네임 검색"
-            aria-label="닉네임 검색"
-          />
-        </form>
       </div>
     </header>
   )

@@ -1398,7 +1398,7 @@ function RankersPage() {
 
           <div className="picked-heading"><span>선택한 선수</span><small>{selected.length ? '포지션은 선수별로 바꿀 수 있어요.' : '아직 선택한 선수가 없습니다.'}</small></div>
           <div className="picked-list">
-            {selected.map((player, index) => <div className="picked-player" key={player.id}><span className="picked-number">{String(index + 1).padStart(2, '0')}</span><span className="picked-name"><strong>{player.name}</strong><small>랭커 통계 비교 대상</small></span><select value={player.position} onChange={(event) => updatePlayerPosition(player.id, Number(event.target.value))} aria-label={`${player.name} 포지션`}>{positions.map((item) => <option key={getPositionId(item)} value={getPositionId(item)}>{getPositionName(item)}</option>)}</select><button type="button" className="remove-player" onClick={() => removePlayer(player.id)} aria-label={`${player.name} 제거`}>×</button></div>)}
+            {selected.map((player, index) => <div className="picked-player" key={player.id}><span className="picked-number">{String(index + 1).padStart(2, '0')}</span><SeasonBadge player={player} seasons={seasons} className="is-compact picked-season-badge" /><span className="picked-name"><strong>{player.name}</strong></span><select value={player.position} onChange={(event) => updatePlayerPosition(player.id, Number(event.target.value))} aria-label={`${player.name} 포지션`}>{positions.map((item) => <option key={getPositionId(item)} value={getPositionId(item)}>{getPositionName(item)}</option>)}</select><button type="button" className="remove-player" onClick={() => removePlayer(player.id)} aria-label={`${player.name} 제거`}>×</button></div>)}
             {!selected.length && <div className="picked-empty"><span>＋</span><p>검색 결과에서 선수를 추가하세요.</p></div>}
           </div>
 
