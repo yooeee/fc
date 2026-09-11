@@ -47,9 +47,6 @@ export default function Header() {
           <NavLink to="/compare" onClick={() => setMenuOpen(false)}>
             구단주 비교
           </NavLink>
-          <NavLink to="/trades" onClick={() => setMenuOpen(false)}>
-            거래 기록
-          </NavLink>
         </nav>
 
         <form className="header-search" onSubmit={submit}>
