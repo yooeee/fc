@@ -328,6 +328,24 @@ button { cursor: pointer; }
 .player-card p { min-height: 30px; margin: 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
 .card-action { display: flex; align-items: center; justify-content: space-between; margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--label); font-size: 11px; font-weight: 700; }
 .card-action span { color: var(--green-dark); font-size: 17px; }
+.player-list { display: grid; gap: 8px; }
+.player-list-row { display: grid; grid-template-columns: 128px minmax(0, 1fr) minmax(210px, auto); align-items: center; gap: 18px; min-height: 112px; padding: 12px 16px 12px 12px; border: 1px solid var(--line); background: var(--white); transition: border-color 150ms ease, transform 150ms ease; }
+.player-list-row:hover { border-color: var(--green); transform: translateX(3px); }
+.player-list-image-link { display: block; color: inherit; }
+.player-list-image-link:focus-visible { outline: 2px solid var(--green-dark); outline-offset: 2px; }
+.player-list-image { position: relative; display: grid; place-items: end center; width: 128px; height: 88px; overflow: hidden; padding: 5px 8px 0; background: linear-gradient(145deg, #20262a, #0b0f11); }
+.player-list-image::after { position: absolute; right: -26px; bottom: -66px; width: 132px; height: 132px; border: 1px solid rgba(0,222,90,.42); border-radius: 50%; content: ''; }
+.player-list-image > img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
+.player-list-image > .player-list-fallback { display: none; position: absolute; bottom: 12px; color: var(--green); font-size: 42px; font-weight: 700; letter-spacing: -.12em; }
+.player-list-image.is-missing > .player-list-fallback { display: block; }
+.player-list-season-badge { position: absolute; top: 7px; left: 7px; z-index: 3; }
+.player-list-season-badge .season-badge-icon { flex-basis: 34px; width: 34px; height: 34px; border-color: rgba(255, 255, 255, .35); background: rgba(255, 255, 255, .95); box-shadow: 0 4px 12px rgba(0, 0, 0, .22); }
+.player-list-info { min-width: 0; }
+.player-list-info h3 { overflow: hidden; margin: 0; color: var(--ink); font-size: clamp(19px, 2.5vw, 29px); letter-spacing: -.08em; text-overflow: ellipsis; white-space: nowrap; }
+.player-list-actions { display: grid; grid-template-columns: repeat(2, minmax(90px, 1fr)); gap: 8px; min-width: 210px; }
+.list-action { display: flex; align-items: center; justify-content: space-between; min-height: 38px; padding: 0 11px; border: 1px solid var(--line); color: var(--label); font-size: 10px; font-weight: 700; }
+.list-action:hover { border-color: var(--green-dark); color: var(--green-dark); }
+.list-action span { color: var(--green-dark); font-size: 16px; }
 .player-search-guide { display: grid; place-items: center; min-height: 330px; padding: 40px; border: 1px solid var(--line); background: var(--white); text-align: center; }
 .guide-symbol { display: grid; place-items: center; width: 58px; height: 58px; margin-bottom: 20px; color: #000; background: var(--green); font-size: 31px; transform: rotate(-8deg); }
 .player-search-guide strong { font-size: 25px; line-height: 1.08; letter-spacing: -.07em; }
@@ -812,6 +830,13 @@ button { cursor: pointer; }
   .player-card h3 { margin-top: 8px; font-size: 15px; }
   .player-card p { font-size: 9px; }
   .card-action { margin-top: 13px; font-size: 9px; }
+  .player-list-row { grid-template-columns: 88px minmax(0, 1fr); gap: 12px; padding: 10px; }
+  .player-list-image { width: 88px; height: 78px; padding-right: 5px; padding-left: 5px; }
+  .player-list-season-badge { top: 5px; left: 5px; }
+  .player-list-season-badge .season-badge-icon { flex-basis: 28px; width: 28px; height: 28px; }
+  .player-list-info h3 { font-size: 20px; }
+  .player-list-actions { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); min-width: 0; }
+  .list-action { min-height: 35px; font-size: 9px; }
   .footer-inner { align-items: start; flex-direction: column; gap: 9px; }
   .owner-compare-form { padding: 17px; }
   .owner-compare-input { grid-template-columns: 1fr; gap: 8px; }
