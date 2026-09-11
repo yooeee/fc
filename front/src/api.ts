@@ -14,11 +14,23 @@ async function request<T>(path: string): Promise<T> {
 
   if (!response.ok) {
     let message = `데이터를 불러오지 못했습니다. (${response.status})`
+    const responseText = await response.text()
     try {
-      const error = (await response.json()) as { message?: string }
-      message = error.message ?? message
+      const error = JSON.parse(responseText) as {
+        message?: unknown
+        error?: unknown
+      }
+      if (typeof error.message === 'string' && error.message.trim()) {
+        message = error.message
+      } else if (typeof error.error === 'string' && error.error.trim()) {
+        message = error.error
+      } else if (isObject(error.error)) {
+        const name = typeof error.error.name === 'string' ? error.error.name : ''
+        const nestedMessage = typeof error.error.message === 'string' ? error.error.message : ''
+        if (nestedMessage) message = name ? `${name}: ${nestedMessage}` : nestedMessage
+      }
     } catch {
-      // 응답 본문이 JSON이 아닌 경우 기본 메시지를 사용한다.
+      if (responseText.trim()) message = responseText.trim()
     }
     throw new Error(message)
   }

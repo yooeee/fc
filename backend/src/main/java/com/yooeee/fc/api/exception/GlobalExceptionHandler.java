@@ -3,6 +3,7 @@ package com.yooeee.fc.api.exception;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -15,7 +16,15 @@ import java.time.Instant;
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(ApiException.class)
-    public ResponseEntity<ApiError> handleApiException(ApiException exception, HttpServletRequest request) {
+    public ResponseEntity<?> handleApiException(ApiException exception, HttpServletRequest request) {
+        if (exception.hasUpstreamResponseBody()) {
+            MediaType contentType = exception.getUpstreamContentType() == null
+                    ? MediaType.APPLICATION_JSON : exception.getUpstreamContentType();
+            return ResponseEntity.status(exception.getStatus())
+                    .contentType(contentType)
+                    .body(exception.getUpstreamResponseBody());
+        }
+
         return ResponseEntity.status(exception.getStatus())
                 .body(ApiError.of(exception.getStatus(), exception.getMessage(), request.getRequestURI()));
     }
@@ -41,3 +50,4 @@ public class GlobalExceptionHandler {
         }
     }
 }
+

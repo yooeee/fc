@@ -7,6 +7,7 @@ import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
@@ -68,10 +69,26 @@ public class NexonApiClient {
                 .toUri();
 
         HttpHeaders headers = new HttpHeaders();
-        headers.setAccept(java.util.List.of(MediaType.IMAGE_PNG, MediaType.ALL));
-        headers.set(HttpHeaders.USER_AGENT, "FC-SCAN/1.0");
+        headers.setAccept(java.util.List.of(
+                MediaType.valueOf("image/avif"),
+                MediaType.valueOf("image/webp"),
+                MediaType.IMAGE_PNG,
+                MediaType.ALL));
+        // 넥슨 CDN은 일반적인 브라우저 요청 헤더가 없으면 이미지 요청을 거부할 수 있다.
+        headers.set(HttpHeaders.USER_AGENT,
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                        + "AppleWebKit/537.36 (KHTML, like Gecko) "
+                        + "Chrome/131.0.0.0 Safari/537.36");
         if (properties.getImageReferer() != null && !properties.getImageReferer().isBlank()) {
             headers.set("Referer", properties.getImageReferer().trim());
+            try {
+                URI referer = URI.create(properties.getImageReferer().trim());
+                if (referer.getScheme() != null && referer.getAuthority() != null) {
+                    headers.setOrigin(referer.getScheme() + "://" + referer.getAuthority());
+                }
+            } catch (IllegalArgumentException ignored) {
+                // 잘못된 Referer 설정은 기존 Referer만 사용하고 이미지 요청은 계속 시도한다.
+            }
         }
 
         try {
@@ -171,30 +188,50 @@ public class NexonApiClient {
     }
 
     private ApiException mapException(HttpStatusCodeException exception) {
-        return switch (exception.getStatusCode().value()) {
-            case 400 -> new ApiException(org.springframework.http.HttpStatus.BAD_REQUEST,
-                    "넥슨 API 요청 파라미터를 확인해 주세요.");
-            case 403 -> new ApiException(org.springframework.http.HttpStatus.BAD_GATEWAY,
-                    "넥슨 API 키가 유효하지 않거나 API 접근 권한이 없습니다.");
-            case 404 -> new ApiException(org.springframework.http.HttpStatus.NOT_FOUND,
-                    "요청한 FC 온라인 데이터를 찾을 수 없습니다.");
-            case 429 -> new ApiException(org.springframework.http.HttpStatus.TOO_MANY_REQUESTS,
-                    "넥슨 API 호출 한도를 초과했습니다. 잠시 후 다시 시도해 주세요.");
-            default -> new ApiException(org.springframework.http.HttpStatus.BAD_GATEWAY,
-                    "넥슨 API에서 응답을 받지 못했습니다.");
-        };
+        HttpStatus status = resolveStatus(exception);
+        return new ApiException(status, fallbackApiMessage(status),
+                responseBody(exception), responseContentType(exception));
     }
 
     private ApiException mapImageException(HttpStatusCodeException exception) {
-        return switch (exception.getStatusCode().value()) {
-            case 403 -> new ApiException(org.springframework.http.HttpStatus.BAD_GATEWAY,
-                    "넥슨 이미지 서버가 이미지 요청을 거부했습니다.");
-            case 404 -> new ApiException(org.springframework.http.HttpStatus.NOT_FOUND,
-                    "해당 선수 이미지를 찾을 수 없습니다.");
-            case 429 -> new ApiException(org.springframework.http.HttpStatus.TOO_MANY_REQUESTS,
-                    "넥슨 이미지 서버 호출 한도를 초과했습니다. 잠시 후 다시 시도해 주세요.");
-            default -> new ApiException(org.springframework.http.HttpStatus.BAD_GATEWAY,
-                    "넥슨 이미지 서버에서 응답을 받지 못했습니다.");
+        HttpStatus status = resolveStatus(exception);
+        return new ApiException(status, fallbackImageMessage(status),
+                responseBody(exception), responseContentType(exception));
+    }
+
+    private HttpStatus resolveStatus(HttpStatusCodeException exception) {
+        HttpStatus status = HttpStatus.resolve(exception.getStatusCode().value());
+        return status == null ? HttpStatus.BAD_GATEWAY : status;
+    }
+
+    private String responseBody(HttpStatusCodeException exception) {
+        String body = exception.getResponseBodyAsString();
+        return body == null || body.isBlank() ? null : body;
+    }
+
+    private MediaType responseContentType(HttpStatusCodeException exception) {
+        if (exception.getResponseHeaders() == null) {
+            return null;
+        }
+        return exception.getResponseHeaders().getContentType();
+    }
+
+    private String fallbackApiMessage(HttpStatus status) {
+        return switch (status.value()) {
+            case 400 -> "넥슨 API 요청 파라미터를 확인해 주세요.";
+            case 403 -> "넥슨 API 키가 유효하지 않거나 API 접근 권한이 없습니다.";
+            case 404 -> "요청한 FC 온라인 데이터를 찾을 수 없습니다.";
+            case 429 -> "넥슨 API 호출 한도를 초과했습니다. 잠시 후 다시 시도해 주세요.";
+            default -> "넥슨 API에서 응답을 받지 못했습니다.";
+        };
+    }
+
+    private String fallbackImageMessage(HttpStatus status) {
+        return switch (status.value()) {
+            case 403 -> "넥슨 이미지 서버가 이미지 요청을 거부했습니다.";
+            case 404 -> "해당 선수 이미지를 찾을 수 없습니다.";
+            case 429 -> "넥슨 이미지 서버 호출 한도를 초과했습니다. 잠시 후 다시 시도해 주세요.";
+            default -> "넥슨 이미지 서버에서 응답을 받지 못했습니다.";
         };
     }
 }
