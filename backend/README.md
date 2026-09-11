@@ -51,3 +51,17 @@ sudo systemctl enable --now fc-backend
 API 키가 없으면 `/api/health`는 정상이어도 전적 API는 오류를 반환합니다.
 
 넥슨 API 호출은 기본 400ms 간격으로 직렬화하고 검색·요약·매치 응답을 짧게 메모리 캐시합니다. `nexon.api.request-interval-millis`로 간격을 조정할 수 있지만, 이 값이 넥슨 계정의 호출 한도를 늘리지는 않습니다.
+
+## API 로그
+
+컨트롤러 API 요청은 AOP로 공통 기록합니다. 로그에는 한국 시간 기준 요청 시각, 클라이언트 IP, HTTP 메서드, 경로, 조회 파라미터, 응답 상태 코드, 처리 시간이 포함됩니다. 4xx 응답은 `WARN`, 5xx 응답과 처리되지 않은 예외는 `ERROR`로 기록하며 5xx에는 스택 트레이스도 남깁니다.
+
+기본 로그 파일은 실행 위치 기준 `logs/fc-backend.log`이며 일별 롤링과 최대 30일 보관을 사용합니다. EC2에서는 외부 설정에서 아래처럼 운영 로그 경로를 지정할 수 있습니다.
+
+```properties
+app.logging.time-zone=Asia/Seoul
+logging.file.name=/var/log/fc/fc-backend.log
+```
+
+로그 파일 디렉터리에 실행 계정의 쓰기 권한이 있어야 합니다. API 키처럼 민감할 수 있는 쿼리 파라미터는 로그에서 `***`로 마스킹합니다.
+
