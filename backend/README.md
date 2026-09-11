@@ -65,5 +65,5 @@ logging.file.name=/var/log/fc/fc-backend.log
 
 로그 파일 디렉터리에 실행 계정의 쓰기 권한이 있어야 합니다. API 키처럼 민감할 수 있는 쿼리 파라미터는 로그에서 `***`로 마스킹합니다.
 
-선수 이미지는 브라우저에서 넥슨 CDN을 직접 호출하지 않고 백엔드가 프록시합니다. CDN 요청에는 FC 온라인 공식 사이트 Referer/Origin과 브라우저 호환 User-Agent를 사용하며, 필요한 경우 `nexon.api.image-referer` 또는 `NEXON_IMAGE_REFERER`로 변경할 수 있습니다. 넥슨 API 또는 이미지 서버가 오류 응답 본문을 반환하면 백엔드가 상태 코드와 본문을 그대로 전달합니다.
+선수 이미지는 브라우저에서 넥슨 CDN을 직접 호출하지 않고 백엔드가 프록시합니다. CDN 요청에는 FC 온라인 공식 사이트 Referer/Origin과 브라우저 호환 User-Agent를 사용하며, 시즌 카드 이미지가 거부되면 선수 기본 ID 이미지로 한 번 더 조회합니다. 필요한 경우 `nexon.api.image-referer` 또는 `NEXON_IMAGE_REFERER`로 Referer를 변경할 수 있습니다. 넥슨 API 또는 이미지 서버가 오류 응답 본문을 반환하면 백엔드가 상태 코드와 본문을 그대로 전달합니다.
 

@@ -1,7 +1,9 @@
 package com.yooeee.fc.api.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.yooeee.fc.api.exception.ApiException;
 import com.yooeee.fc.config.NexonProperties;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
@@ -170,7 +172,7 @@ public class FcOnlineService {
 
         String imagePath = "/live/externalAssets/common/players/p" + normalizedPlayerId + ".png";
         return playerImageCache.get("player-image:" + normalizedPlayerId, Duration.ofHours(6),
-                () -> apiClient.getImage(imagePath));
+                () -> getImageWithPlayerIdFallback(imagePath, normalizedPlayerId, false));
     }
 
     public byte[] getPlayerActionImage(String playerId) {
@@ -181,7 +183,40 @@ public class FcOnlineService {
 
         String imagePath = "/live/externalAssets/common/playersAction/p" + normalizedPlayerId + ".png";
         return playerActionImageCache.get("player-action-image:" + normalizedPlayerId, Duration.ofHours(6),
-                () -> apiClient.getImage(imagePath));
+                () -> getImageWithPlayerIdFallback(imagePath, normalizedPlayerId, true));
+    }
+
+    private byte[] getImageWithPlayerIdFallback(String imagePath, String playerId, boolean actionImage) {
+        try {
+            return apiClient.getImage(imagePath);
+        } catch (ApiException exception) {
+            if (!isMissingImageResponse(exception)) {
+                throw exception;
+            }
+
+            String basePlayerId = getBasePlayerId(playerId);
+            if (basePlayerId.equals(playerId)) {
+                throw exception;
+            }
+
+            String imageDirectory = actionImage ? "playersAction" : "players";
+            String fallbackPath = "/live/externalAssets/common/" + imageDirectory
+                    + "/p" + basePlayerId + ".png";
+            return apiClient.getImage(fallbackPath);
+        }
+    }
+
+    private boolean isMissingImageResponse(ApiException exception) {
+        return exception.getStatus() == HttpStatus.FORBIDDEN
+                || exception.getStatus() == HttpStatus.NOT_FOUND;
+    }
+
+    private String getBasePlayerId(String playerId) {
+        long numericPlayerId = Long.parseLong(playerId);
+        if (numericPlayerId < 1_000_000L) {
+            return playerId;
+        }
+        return String.valueOf(numericPlayerId % 1_000_000L);
     }
 
     private MultiValueMap<String, String> params(String key, String value) {
