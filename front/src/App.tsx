@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { FormEvent } from 'react'
+import type { FormEvent, SyntheticEvent } from 'react'
 import { Link, Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import Header from './components/Header'
 import MatchCard from './components/MatchCard'
@@ -75,6 +75,18 @@ function getRankerValue(stat: RankerStat, key: string): number | null {
 function formatMetric(value: number | null, maximumFractionDigits = 2): string {
   if (value === null || !Number.isFinite(value)) return '-'
   return value.toLocaleString('ko-KR', { maximumFractionDigits })
+}
+
+function handlePlayerImageError(event: SyntheticEvent<HTMLImageElement>, playerId: number | string) {
+  const image = event.currentTarget
+  if (image.dataset.baseImageFallback === 'true') {
+    image.style.display = 'none'
+    image.parentElement?.classList.add('is-missing')
+    return
+  }
+
+  image.dataset.baseImageFallback = 'true'
+  image.src = api.getPlayerBaseImageUrl(playerId)
 }
 
 function averageRankerValue(rows: RankerStat[], key: string): number | null {
@@ -711,7 +723,7 @@ function PlayerSearchPage() {
         {loading && <StatusMessage type="loading" message="선수 카드를 찾는 중입니다." />}
         {!loading && error && <StatusMessage type="error" message={error} />}
         {!loading && !error && searched && !results.length && <StatusMessage type="empty" message="검색 결과가 없습니다. 선수 이름을 조금 다르게 입력해 보세요." />}
-        {!loading && !error && results.length > 0 && <div className="player-card-grid">{results.map((player) => <article className="player-card" key={player.id}><Link className="player-card-image-link" to={`/player-card/${player.id}?playerName=${encodeURIComponent(player.name)}`} aria-label={`${player.name} 선수 상세 보기`}><div className="player-card-image"><img src={api.getPlayerImageUrl(player.id)} alt="" loading="lazy" onError={(event) => { event.currentTarget.style.display = 'none'; event.currentTarget.parentElement?.classList.add('is-missing') }} /><span>{player.name.slice(0, 1)}</span></div></Link><div className="player-card-body"><span className="player-season-label">{getSeasonLabel(player, seasons)}</span><h3>{player.name}</h3><p>시즌 카드와 랭커 지표를 확인하세요.</p><div className="player-card-actions"><Link className="card-action" to={`/player-card/${player.id}?playerName=${encodeURIComponent(player.name)}`}>선수 상세 <span>↗</span></Link><Link className="card-action" to={`/rankers?playerId=${player.id}&playerName=${encodeURIComponent(player.name)}`}>랭커 비교 <span>↗</span></Link></div></div></article>)}</div>}
+        {!loading && !error && results.length > 0 && <div className="player-card-grid">{results.map((player) => <article className="player-card" key={player.id}><Link className="player-card-image-link" to={`/player-card/${player.id}?playerName=${encodeURIComponent(player.name)}`} aria-label={`${player.name} 선수 상세 보기`}><div className="player-card-image"><img src={api.getPlayerImageUrl(player.id)} alt="" loading="lazy" onError={(event) => handlePlayerImageError(event, player.id)} /><span>{player.name.slice(0, 1)}</span></div></Link><div className="player-card-body"><span className="player-season-label">{getSeasonLabel(player, seasons)}</span><h3>{player.name}</h3><p>시즌 카드와 랭커 지표를 확인하세요.</p><div className="player-card-actions"><Link className="card-action" to={`/player-card/${player.id}?playerName=${encodeURIComponent(player.name)}`}>선수 상세 <span>↗</span></Link><Link className="card-action" to={`/rankers?playerId=${player.id}&playerName=${encodeURIComponent(player.name)}`}>랭커 비교 <span>↗</span></Link></div></div></article>)}</div>}
         {!searched && <div className="player-search-guide"><span className="guide-symbol">⌕</span><strong>선수 이름을 입력하면<br />시즌별 카드가 나타납니다.</strong><p>선수 목록을 기준으로 시즌별 카드를 찾아드립니다.</p></div>}
       </section>
     </main>
@@ -874,7 +886,7 @@ function PlayerDetailPage() {
     <main className="utility-page player-detail-page">
       <div className="page-shell breadcrumb"><Link to="/players">선수 검색</Link><span>/</span><strong>{player.name}</strong></div>
       <section className="page-shell player-detail-hero">
-        <div className="player-detail-images"><div className="player-detail-image player-detail-image-main"><img src={api.getPlayerImageUrl(player.id)} alt={`${player.name} 선수 이미지`} onError={(event) => { event.currentTarget.style.display = 'none'; event.currentTarget.parentElement?.classList.add('is-missing') }} /><span>{player.name.slice(0, 1)}</span></div><div className="player-detail-image player-detail-image-action"><img src={api.getPlayerActionImageUrl(player.id)} alt={`${player.name} 액션 이미지`} onError={(event) => { event.currentTarget.style.display = 'none'; event.currentTarget.parentElement?.classList.add('is-missing') }} /><span>{player.name.slice(0, 1)}</span></div></div>
+        <div className="player-detail-images"><div className="player-detail-image player-detail-image-main"><img src={api.getPlayerImageUrl(player.id)} alt={`${player.name} 선수 이미지`} onError={(event) => handlePlayerImageError(event, player.id)} /><span>{player.name.slice(0, 1)}</span></div><div className="player-detail-image player-detail-image-action"><img src={api.getPlayerActionImageUrl(player.id)} alt={`${player.name} 액션 이미지`} onError={(event) => { event.currentTarget.style.display = 'none'; event.currentTarget.parentElement?.classList.add('is-missing') }} /><span>{player.name.slice(0, 1)}</span></div></div>
         <div className="player-detail-copy"><span className="eyebrow">PLAYER CARD</span><h1>{player.name}</h1><p>{seasonLabel} 시즌 카드의 랭커 평균 기록을 확인할 수 있습니다.</p><div className="player-detail-controls"><label className="select-wrap">포지션<select value={selectedPosition} onChange={(event) => setSelectedPosition(Number(event.target.value))}>{positions.map((item) => <option key={getPositionId(item)} value={getPositionId(item)}>{getPositionName(item)}</option>)}</select></label><label className="select-wrap">매치 종류<select value={selectedMatchType} onChange={(event) => setSelectedMatchType(Number(event.target.value))}>{matchTypes.map((item) => <option key={getMatchTypeId(item)} value={getMatchTypeId(item)}>{getMatchTypeName(item)}</option>)}</select></label></div><div className="player-detail-actions"><Link className="primary-button" to={`/rankers?playerId=${player.id}&playerName=${encodeURIComponent(player.name)}`}>랭커 비교에 추가 ↗</Link><Link className="outline-button" to="/players">다른 선수 찾기</Link></div></div>
       </section>
       <section className="page-shell player-detail-stats"><div className="section-toolbar"><SectionTitle eyebrow="RANKER DATA" title="선수 성능 요약" description="선택한 포지션과 매치 종류의 상위 랭커 평균값입니다." /><span className="summary-sample">{seasonLabel}</span></div>{rankerLoading && <StatusMessage type="loading" message="선수 랭커 기록을 불러오는 중입니다." />}{!rankerLoading && rankerError && <StatusMessage type="error" message={rankerError} />}{!rankerLoading && !rankerError && <div className="player-detail-stat-grid">{statRows.map((item) => <div className="player-detail-stat" key={item.label}><span>{item.label}</span><strong>{item.value}</strong></div>)}</div>}</section>
