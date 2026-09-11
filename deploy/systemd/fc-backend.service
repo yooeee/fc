@@ -1,0 +1,17 @@
+[Unit]
+Description=FC Scan Spring Boot backend
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/var/www/fc
+EnvironmentFile=/etc/fc/fc-backend.env
+ExecStart=/usr/bin/java -jar /var/www/fc/fc-backend.jar
+Restart=always
+RestartSec=5
+SuccessExitStatus=143
+
+[Install]
+WantedBy=multi-user.target

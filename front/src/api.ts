@@ -1,14 +1,19 @@
 import type { JsonObject, MatchDetail, PlayerSummary, SearchResponse } from './types'
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL ?? '/api'
+const API_BASE = (import.meta.env.VITE_API_BASE_URL?.trim() || '/api').replace(/\/+$/, '')
 
 async function request<T>(path: string): Promise<T> {
-  const response = await fetch(`${API_BASE}${path}`, {
-    headers: { Accept: 'application/json' },
-  })
+  let response: Response
+  try {
+    response = await fetch(`${API_BASE}${path}`, {
+      headers: { Accept: 'application/json' },
+    })
+  } catch {
+    throw new Error('백엔드 서버에 연결할 수 없습니다. Nginx의 /api 프록시와 Spring Boot 서버를 확인해 주세요.')
+  }
 
   if (!response.ok) {
-    let message = '데이터를 불러오지 못했습니다.'
+    let message = `데이터를 불러오지 못했습니다. (${response.status})`
     try {
       const error = (await response.json()) as { message?: string }
       message = error.message ?? message
