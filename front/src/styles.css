@@ -301,13 +301,26 @@ button { cursor: pointer; }
 .player-card-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
 .player-card { display: flex; min-width: 0; flex-direction: column; border: 1px solid var(--line); background: var(--white); transition: transform 150ms ease, border-color 150ms ease; }
 .player-card:hover { border-color: var(--green); transform: translateY(-4px); }
-.player-card-image { position: relative; display: grid; place-items: end center; height: 170px; overflow: hidden; background: linear-gradient(145deg, #20262a, #0b0f11); }
+.player-card-image { position: relative; display: grid; place-items: end center; height: clamp(150px, 17vw, 190px); overflow: hidden; padding: 7px 12px 0; background: linear-gradient(145deg, #20262a, #0b0f11); }
 .player-card-image::after { position: absolute; right: -28px; bottom: -64px; width: 150px; height: 150px; border: 1px solid rgba(0,222,90,.45); border-radius: 50%; content: ''; }
-.player-card-image img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
-.player-card-image > span { display: none; position: absolute; bottom: 21px; color: var(--green); font-size: 68px; font-weight: 700; letter-spacing: -.12em; }
-.player-card-image.is-missing > span { display: block; }
+.player-card-image > img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
+.player-card-image > .player-card-fallback { display: none; position: absolute; bottom: 21px; color: var(--green); font-size: 68px; font-weight: 700; letter-spacing: -.12em; }
+.player-card-image.is-missing > .player-card-fallback { display: block; }
 .player-card-body { display: flex; min-width: 0; flex: 1; flex-direction: column; padding: 16px; }
 .player-season-label { color: var(--green-dark); }
+.season-badge { display: inline-flex; align-items: center; gap: 8px; width: max-content; max-width: 100%; min-width: 0; }
+.season-badge-icon { display: grid; place-items: center; flex: 0 0 36px; width: 36px; height: 36px; overflow: hidden; border: 1px solid rgba(0, 145, 70, .2); background: var(--soft-green); }
+.season-badge-icon img { width: 100%; height: 100%; object-fit: contain; }
+.season-badge-fallback { display: none; color: var(--green-dark); font-size: 9px; font-weight: 800; letter-spacing: -.04em; }
+.season-badge-icon.is-missing .season-badge-fallback { display: block; }
+.season-badge-copy { display: flex; min-width: 0; flex-direction: column; gap: 3px; }
+.season-badge-copy strong { overflow: hidden; color: var(--green-dark); font-size: 10px; font-weight: 800; letter-spacing: .05em; text-overflow: ellipsis; white-space: nowrap; }
+.season-badge-copy small { color: var(--muted); font-size: 8px; letter-spacing: .1em; }
+.player-detail-season-badge { margin-top: 20px; }
+.season-badge.is-compact { flex: 0 0 auto; }
+.season-badge.is-compact .season-badge-icon { flex-basis: 30px; width: 30px; height: 30px; }
+.season-badge.is-compact .season-badge-copy strong { font-size: 9px; }
+.season-badge.is-compact .season-badge-copy small { font-size: 7px; }
 .player-card h3 { overflow: hidden; margin: 10px 0 6px; font-size: 18px; letter-spacing: -.07em; text-overflow: ellipsis; white-space: nowrap; }
 .player-card p { min-height: 30px; margin: 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
 .card-action { display: flex; align-items: center; justify-content: space-between; margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--label); font-size: 11px; font-weight: 700; }
@@ -561,9 +574,9 @@ button { cursor: pointer; }
 .player-detail-page { padding-bottom: 75px; }
 .player-detail-hero { display: grid; grid-template-columns: minmax(260px, .85fr) minmax(0, 1.15fr); gap: 28px; align-items: stretch; padding-top: 46px; }
 .player-detail-images { display: grid; grid-template-columns: 1fr 1fr; min-height: 340px; gap: 8px; }
-.player-detail-image { position: relative; display: grid; place-items: end center; min-width: 0; overflow: hidden; background: linear-gradient(145deg, #20262a, #0b0f11); }
+.player-detail-image { position: relative; display: grid; place-items: end center; min-width: 0; overflow: hidden; padding: 8px 18px 0; background: linear-gradient(145deg, #20262a, #0b0f11); }
 .player-detail-image::after { position: absolute; right: -40px; bottom: -80px; width: 200px; height: 200px; border: 1px solid rgba(0,222,90,.44); border-radius: 50%; content: ''; }
-.player-detail-image img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
+.player-detail-image > img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
 .player-detail-image > span { display: none; position: absolute; bottom: 25px; color: var(--green); font-size: 88px; font-weight: 700; }
 .player-detail-image.is-missing > span { display: block; }
 .player-detail-image-action { background: linear-gradient(145deg, #313b35, #0b0f11); }
@@ -791,7 +804,7 @@ button { cursor: pointer; }
   .results-section-heading { display: block; }
   .results-section-heading > span { display: block; margin-top: 11px; }
   .player-card-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
-  .player-card-image { height: 135px; }
+  .player-card-image { height: 145px; padding-right: 8px; padding-left: 8px; }
   .player-card-body { padding: 12px; }
   .player-card h3 { margin-top: 8px; font-size: 15px; }
   .player-card p { font-size: 9px; }
@@ -808,6 +821,8 @@ button { cursor: pointer; }
   .owner-flow-grid { grid-template-columns: 1fr; }
   .player-detail-hero { display: block; padding-top: 34px; }
   .player-detail-images { min-height: 245px; }
+  .player-detail-image { padding-right: 10px; padding-left: 10px; }
+  .player-detail-season-badge { margin-top: 16px; }
   .player-detail-copy { padding: 28px 0 0; }
   .player-detail-copy h1 { font-size: 45px; }
   .player-detail-copy p { font-size: 11px; }
