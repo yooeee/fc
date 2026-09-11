@@ -1,4 +1,4 @@
-import type { JsonObject, MatchDetail, PlayerSummary, SearchResponse } from './types'
+import type { JsonObject, MatchDetail, PlayerMeta, PlayerSummary, SearchResponse } from './types'
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL?.trim() || '/api').replace(/\/+$/, '')
 
@@ -31,6 +31,22 @@ export const api = {
     return request<SearchResponse>(`/players/search?nickname=${encodeURIComponent(nickname)}`)
   },
 
+  searchPlayers(query: string, limit = 8) {
+    return request<PlayerMeta[]>(
+      `/meta/players/search?query=${encodeURIComponent(query)}&limit=${limit}`,
+    )
+  },
+
+  getPlayersByIds(ids: string[]) {
+    if (!ids.length) return Promise.resolve([] as PlayerMeta[])
+    return request<PlayerMeta[]>(`/meta/players/lookup?ids=${encodeURIComponent(ids.join(','))}`)
+  },
+
+  getPlayerImageUrl(id: number | string) {
+    const imageBase = (import.meta.env.VITE_NEXON_IMAGE_BASE_URL?.trim() || 'https://fco.dn.nexoncdn.co.kr').replace(/\/+$/, '')
+    return `${imageBase}/live/externalAssets/common/players/p${id}.png`
+  },
+
   getPlayerSummary(ouid: string) {
     return request<PlayerSummary>(`/players/${encodeURIComponent(ouid)}/summary`)
   },
@@ -50,7 +66,7 @@ export const api = {
   },
 
   getRankerStats(matchType: number, players: string) {
-    return request<JsonObject>(
+    return request<unknown>(
       `/rankers/stats?matchType=${matchType}&players=${encodeURIComponent(players)}`,
     )
   },
@@ -74,7 +90,11 @@ export function asNumber(value: unknown, fallback = 0): number {
 
 export function getMatchIdList(value: unknown): string[] {
   if (!Array.isArray(value)) return []
-  return value.filter((item): item is string => typeof item === 'string')
+  return value.flatMap((item) => {
+    if (typeof item === 'string') return [item]
+    if (isObject(item) && typeof item.matchId === 'string') return [item.matchId]
+    return []
+  })
 }
 
 export function formatNumber(value: unknown): string {
@@ -92,4 +112,17 @@ export function formatDate(value: unknown): string {
     hour: '2-digit',
     minute: '2-digit',
   }).format(date)
+}
+
+export function formatRelativeDate(value: unknown): string {
+  if (!value) return '날짜 정보 없음'
+  const date = new Date(String(value))
+  if (Number.isNaN(date.getTime())) return String(value)
+
+  const elapsedSeconds = Math.floor((Date.now() - date.getTime()) / 1000)
+  if (elapsedSeconds < 60) return '방금 전'
+  if (elapsedSeconds < 60 * 60) return `${Math.floor(elapsedSeconds / 60)}분 전`
+  if (elapsedSeconds < 60 * 60 * 24) return `${Math.floor(elapsedSeconds / (60 * 60))}시간 전`
+  if (elapsedSeconds < 60 * 60 * 24 * 7) return `${Math.floor(elapsedSeconds / (60 * 60 * 24))}일 전`
+  return formatDate(value)
 }

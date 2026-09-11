@@ -39,11 +39,11 @@ export default function Header() {
           <NavLink to="/" end onClick={() => setMenuOpen(false)}>
             전적 검색
           </NavLink>
+          <NavLink to="/players" onClick={() => setMenuOpen(false)}>
+            선수 검색
+          </NavLink>
           <NavLink to="/rankers" onClick={() => setMenuOpen(false)}>
             랭커 분석
-          </NavLink>
-          <NavLink to="/metadata" onClick={() => setMenuOpen(false)}>
-            데이터 센터
           </NavLink>
         </nav>
 

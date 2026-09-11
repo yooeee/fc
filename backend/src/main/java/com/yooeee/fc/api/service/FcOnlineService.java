@@ -7,9 +7,12 @@ import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 
 import java.time.Duration;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 @Service
 public class FcOnlineService {
@@ -103,6 +106,50 @@ public class FcOnlineService {
         };
         Duration ttl = Duration.ofSeconds(Math.max(properties.getMetadataCacheSeconds(), 60));
         return metadataCache.get(path, ttl, () -> apiClient.get(path));
+    }
+
+    public JsonNode searchPlayers(String query, int limit) {
+        String normalizedQuery = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
+        int safeLimit = Math.min(Math.max(limit, 1), 20);
+        com.fasterxml.jackson.databind.node.ArrayNode result = com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.arrayNode();
+
+        if (normalizedQuery.isEmpty()) {
+            return result;
+        }
+
+        JsonNode players = getMetadata("players");
+        if (!players.isArray()) {
+            return result;
+        }
+
+        for (JsonNode player : players) {
+            String name = player.path("name").asText("");
+            if (name.toLowerCase(Locale.ROOT).contains(normalizedQuery)) {
+                result.add(player);
+                if (result.size() >= safeLimit) {
+                    break;
+                }
+            }
+        }
+
+        return result;
+    }
+
+    public JsonNode lookupPlayers(String ids) {
+        com.fasterxml.jackson.databind.node.ArrayNode result = com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.arrayNode();
+        Set<String> requestedIds = new HashSet<>(Arrays.asList(ids.split(",")));
+        JsonNode players = getMetadata("players");
+
+        if (!players.isArray()) {
+            return result;
+        }
+
+        for (JsonNode player : players) {
+            if (requestedIds.contains(player.path("id").asText())) {
+                result.add(player);
+            }
+        }
+        return result;
     }
 
     public Map<String, String> getPlayerImageUrls(String playerId) {

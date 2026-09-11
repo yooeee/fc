@@ -2,11 +2,17 @@ package com.yooeee.fc.api.controller;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.yooeee.fc.api.service.FcOnlineService;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+@Validated
 @RestController
 @RequestMapping("/api/meta")
 public class MetadataController {
@@ -15,6 +21,17 @@ public class MetadataController {
 
     public MetadataController(FcOnlineService service) {
         this.service = service;
+    }
+
+    @GetMapping("/players/search")
+    public JsonNode searchPlayers(@RequestParam @NotBlank String query,
+                                  @RequestParam(defaultValue = "8") @Min(1) @Max(20) int limit) {
+        return service.searchPlayers(query, limit);
+    }
+
+    @GetMapping("/players/lookup")
+    public JsonNode lookupPlayers(@RequestParam @NotBlank String ids) {
+        return service.lookupPlayers(ids);
     }
 
     @GetMapping("/{type}")
