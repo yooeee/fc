@@ -31,9 +31,11 @@ export const api = {
     return request<SearchResponse>(`/players/search?nickname=${encodeURIComponent(nickname)}`)
   },
 
-  searchPlayers(query: string, limit = 8) {
+  searchPlayers(query: string, limit = 8, seasonId?: number | null) {
+    const params = new URLSearchParams({ query, limit: String(limit) })
+    if (seasonId !== null && seasonId !== undefined) params.set('seasonId', String(seasonId))
     return request<PlayerMeta[]>(
-      `/meta/players/search?query=${encodeURIComponent(query)}&limit=${limit}`,
+      `/meta/players/search?${params.toString()}`,
     )
   },
 
@@ -44,6 +46,10 @@ export const api = {
 
   getPlayerImageUrl(id: number | string) {
     return `${API_BASE}/images/players/${encodeURIComponent(String(id))}`
+  },
+
+  getPlayerActionImageUrl(id: number | string) {
+    return `${API_BASE}/images/players/${encodeURIComponent(String(id))}/action`
   },
 
   getPlayerSummary(ouid: string) {
@@ -68,6 +74,10 @@ export const api = {
     return request<unknown>(
       `/rankers/stats?matchType=${matchType}&players=${encodeURIComponent(players)}`,
     )
+  },
+
+  getTrades(tradeType: 'buy' | 'sell', limit = 20) {
+    return request<unknown>(`/trades?tradeType=${tradeType}&limit=${limit}`)
   },
 }
 

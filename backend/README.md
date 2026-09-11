@@ -7,7 +7,7 @@ Spring Boot API proxy for NEXON Open API FC Online.
 PowerShell:
 
 ```powershell
-$env:NEXON_API_KEY = (Get-Content 'D:\기타\fc\fckey.txt' -Raw).Trim()
+$env:NEXON_API_KEY = (Get-Content 'D:\path\to\fckey.txt' -Raw).Trim()
 mvn spring-boot:run
 ```
 
@@ -50,7 +50,7 @@ sudo systemctl enable --now fc-backend
 
 API 키가 없으면 `/api/health`는 정상이어도 전적 API는 오류를 반환합니다.
 
-넥슨 API 호출은 기본 400ms 간격으로 직렬화하고 검색·요약·매치 응답을 짧게 메모리 캐시합니다. `nexon.api.request-interval-millis`로 간격을 조정할 수 있지만, 이 값이 넥슨 계정의 호출 한도를 늘리지는 않습니다.
+넥슨 API 호출은 기본 400ms 간격으로 직렬화하고 검색·요약·매치 응답을 짧게 메모리 캐시합니다. 일시적인 429 응답에는 `Retry-After` 헤더와 지수 간격을 반영해 최대 3회까지 재시도합니다. `nexon.api.request-interval-millis`로 간격을 조정할 수 있지만, 이 값이 넥슨 계정의 호출 한도를 늘리지는 않습니다.
 
 ## API 로그
 

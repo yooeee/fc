@@ -44,6 +44,12 @@ export default function Header() {
           <NavLink to="/rankers" onClick={() => setMenuOpen(false)}>
             랭커 분석
           </NavLink>
+          <NavLink to="/compare" onClick={() => setMenuOpen(false)}>
+            구단주 비교
+          </NavLink>
+          <NavLink to="/trades" onClick={() => setMenuOpen(false)}>
+            거래 기록
+          </NavLink>
         </nav>
 
         <form className="header-search" onSubmit={submit}>
@@ -59,3 +65,4 @@ export default function Header() {
     </header>
   )
 }
+

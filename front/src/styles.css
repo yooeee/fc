@@ -453,11 +453,180 @@ button { cursor: pointer; }
 .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; color: var(--muted); font-size: 10px; }
 .footer-brand { color: var(--ink); }
 
+/* 최근 경기 분석 */
+.player-search-controls { display: flex; align-items: end; gap: 12px; max-width: 900px; margin-top: 28px; }
+.player-search-controls .player-search-box { flex: 1; min-width: 0; margin-top: 0; }
+.player-search-controls .select-wrap { flex: 0 0 190px; min-width: 0; }
+.player-card-image-link { display: block; color: inherit; }
+.player-card-image-link:focus-visible { outline: 2px solid var(--green-dark); outline-offset: -2px; }
+.player-card-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-top: auto; }
+.player-card-actions .card-action { margin-top: 15px; font-size: 10px; }
+.section-controls { display: flex; align-items: end; gap: 10px; }
+.recent-analysis-section { margin-top: 64px; }
+.analysis-toolbar .select-wrap { min-width: 165px; }
+.analysis-metric-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.analysis-metric { min-width: 0; min-height: 121px; padding: 17px; border: 1px solid var(--line); background: var(--white); }
+.analysis-metric span, .analysis-metric small { display: block; color: var(--muted); font-size: 10px; }
+.analysis-metric strong { display: block; overflow: hidden; margin-top: 21px; color: var(--green-dark); font-size: 25px; letter-spacing: -.08em; text-overflow: ellipsis; white-space: nowrap; }
+.analysis-metric small { margin-top: 8px; font-size: 9px; }
+.recent-analysis-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(300px, .9fr); gap: 8px; margin-top: 8px; }
+.recent-analysis-grid > .shooting-map-card { height: fit-content; }
+.recent-analysis-side { display: grid; gap: 8px; min-width: 0; }
+.analysis-card-heading, .penalty-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; }
+.analysis-card-heading h3, .penalty-heading h3 { margin: 10px 0 0; font-size: 24px; letter-spacing: -.08em; }
+.analysis-card-heading > span, .penalty-heading > span { color: var(--muted); font-size: 10px; letter-spacing: normal; white-space: nowrap; }
+.analysis-card-heading select { min-width: 105px; height: 36px; padding: 0 9px; border: 1px solid var(--line); outline: 0; color: var(--ink); background: var(--white); font-size: 11px; }
+.player-goal-ranking, .trend-chart-card { min-width: 0; padding: 21px; border: 1px solid var(--line); background: var(--white); }
+.player-goal-highlights { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin-top: 17px; }
+.player-goal-highlights > div { min-width: 0; padding: 10px; background: var(--soft-green); }
+.player-goal-highlights span, .player-goal-highlights strong, .player-goal-highlights b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.player-goal-highlights span { color: var(--muted); font-size: 8px; }
+.player-goal-highlights strong { margin-top: 8px; color: var(--ink); font-size: 10px; }
+.player-goal-highlights b { margin-top: 4px; color: var(--green-dark); font-size: 14px; letter-spacing: -.04em; }
+.player-goal-list { margin-top: 17px; border-top: 1px solid var(--ink); }
+.player-goal-row { display: grid; grid-template-columns: 23px 38px minmax(0, 1fr) auto; align-items: center; gap: 9px; min-height: 57px; border-bottom: 1px solid var(--line); }
+.player-goal-rank { color: var(--green-dark); font-size: 10px; font-weight: 700; }
+.player-goal-row > img { width: 38px; height: 42px; object-fit: contain; object-position: center bottom; }
+.player-goal-name { min-width: 0; }
+.player-goal-name strong, .player-goal-name small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.player-goal-name strong { color: var(--ink); font-size: 11px; }
+.player-goal-name small { margin-top: 4px; color: var(--muted); font-size: 9px; }
+.player-goal-row > b { color: var(--green-dark); font-size: 17px; letter-spacing: -.06em; }
+.player-goal-row > b small { margin-left: 2px; color: var(--muted); font-size: 9px; font-weight: 400; letter-spacing: normal; }
+.trend-chart-card { min-height: 260px; }
+.trend-chart-wrap { position: relative; margin-top: 15px; }
+.trend-chart { display: block; width: 100%; height: auto; min-height: 190px; overflow: visible; }
+.trend-axis { stroke: var(--ink); stroke-width: 1; }
+.trend-grid-line { stroke: var(--line); stroke-width: 1; stroke-dasharray: 4 4; }
+.trend-area { fill: rgba(0, 222, 90, .12); }
+.trend-line { stroke: var(--green-dark); stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; }
+.trend-point { fill: var(--green); stroke: var(--ink); stroke-width: 2; }
+.trend-axis-labels { display: flex; justify-content: space-between; color: var(--muted); font-size: 9px; }
+.trend-chart-value { display: flex; align-items: baseline; gap: 8px; }
+.trend-chart-value strong { color: var(--green-dark); font-size: 22px; letter-spacing: -.07em; }
+.trend-chart-value span { color: var(--muted); font-size: 9px; }
+.shot-filter-group { display: flex; flex-wrap: wrap; gap: 5px; margin: -8px 0 15px; }
+.shot-filter { min-height: 28px; padding: 0 10px; border: 1px solid var(--line); color: var(--muted); background: var(--white); font-size: 10px; font-weight: 700; }
+.shot-filter:hover, .shot-filter.is-active { border-color: var(--green-dark); color: var(--green-dark); background: var(--soft-green); }
+
+/* 상대 전적 및 구단주 비교 */
+.opponent-history-section { margin-top: 64px; }
+.opponent-history-card, .owner-compare-form, .compare-loading, .compare-empty { border: 1px solid var(--line); background: var(--white); }
+.opponent-history-card { padding: 22px; }
+.opponent-history-top { display: flex; align-items: end; justify-content: space-between; gap: 20px; }
+.opponent-history-top h3 { margin: 10px 0 0; font-size: 26px; letter-spacing: -.08em; }
+.text-link { color: var(--green-dark); font-size: 11px; font-weight: 700; white-space: nowrap; }
+.opponent-summary-grid { display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 8px; margin-top: 24px; }
+.opponent-summary-grid > div { min-width: 0; padding: 16px; background: var(--soft-green); }
+.opponent-summary-grid strong, .opponent-summary-grid span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.opponent-summary-grid strong { color: var(--green-dark); font-size: 20px; letter-spacing: -.07em; }
+.opponent-summary-grid span { margin-top: 7px; color: var(--muted); font-size: 9px; }
+.opponent-match-list { margin-top: 23px; border-top: 1px solid var(--ink); }
+.opponent-match-row { display: grid; grid-template-columns: 38px 80px minmax(0, 1fr) 18px; align-items: center; gap: 9px; min-height: 45px; border-bottom: 1px solid var(--line); color: var(--label); font-size: 11px; }
+.opponent-match-row:hover { color: var(--green-dark); }
+.opponent-match-row > span:nth-child(3) { color: var(--muted); font-size: 10px; }
+.opponent-match-row > b { color: var(--muted); text-align: right; }
+.opponent-result { font-size: 10px; font-weight: 700; }
+.compare-page .content-header { padding-bottom: 43px; }
+.owner-compare-form-section { margin-top: 5px; }
+.owner-compare-form { padding: 24px; }
+.owner-compare-input { display: grid; grid-template-columns: minmax(0, 1fr) 52px minmax(0, 1fr); align-items: end; gap: 14px; }
+.owner-compare-input label { display: flex; flex-direction: column; gap: 8px; color: var(--label); font-size: 11px; font-weight: 700; }
+.owner-compare-input input { width: 100%; height: 47px; padding: 0 13px; border: 1px solid var(--line); outline: 0; color: var(--ink); background: var(--canvas); font-size: 13px; }
+.owner-compare-input input:focus { border-color: var(--green-dark); }
+.compare-vs { display: grid; place-items: center; height: 47px; color: var(--green-dark); background: var(--soft-green); font-size: 12px; font-weight: 700; }
+.owner-compare-options { display: grid; grid-template-columns: 180px 180px minmax(180px, 250px); align-items: end; gap: 10px; margin-top: 18px; }
+.owner-compare-options .select-wrap { min-width: 0; }
+.owner-compare-options .primary-button { width: 100%; }
+.owner-compare-result-section { margin-top: 62px; }
+.compare-loading, .compare-empty { display: flex; min-height: 330px; flex-direction: column; align-items: center; justify-content: center; padding: 30px; text-align: center; }
+.compare-loading .loader { width: 28px; height: 28px; margin-bottom: 19px; border-width: 3px; }
+.compare-loading strong, .compare-empty strong { font-size: 19px; letter-spacing: -.06em; }
+.compare-loading p, .compare-empty p { margin: 10px 0 0; color: var(--muted); font-size: 10px; }
+.compare-empty > span { display: grid; place-items: center; width: 54px; height: 54px; margin-bottom: 22px; color: #000; background: var(--green); font-size: 14px; font-weight: 700; transform: rotate(-8deg); }
+.owner-comparison-table { border-top: 1px solid var(--ink); background: var(--white); }
+.owner-comparison-row { display: grid; grid-template-columns: minmax(0, 1fr) 160px minmax(0, 1fr); align-items: center; min-height: 58px; border-bottom: 1px solid var(--line); text-align: center; }
+.owner-comparison-row > span { color: var(--muted); font-size: 10px; }
+.owner-comparison-row > strong { color: var(--label); font-size: 15px; letter-spacing: -.05em; }
+.owner-comparison-row > strong:first-child { color: var(--green-dark); }
+.owner-comparison-head { min-height: 65px; background: var(--soft-green); }
+.owner-comparison-head > strong { font-size: 16px; }
+.owner-flow-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+.owner-flow-card { min-width: 0; padding: 19px; border: 1px solid var(--line); background: var(--white); }
+.owner-flow-card > div:first-child { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.owner-flow-card small { color: var(--muted); font-size: 9px; }
+.owner-flow-card .flow-items { margin-top: 17px; }
+
+/* 선수 상세 */
+.player-detail-page { padding-bottom: 75px; }
+.player-detail-hero { display: grid; grid-template-columns: minmax(260px, .85fr) minmax(0, 1.15fr); gap: 28px; align-items: stretch; padding-top: 46px; }
+.player-detail-images { display: grid; grid-template-columns: 1fr 1fr; min-height: 340px; gap: 8px; }
+.player-detail-image { position: relative; display: grid; place-items: end center; min-width: 0; overflow: hidden; background: linear-gradient(145deg, #20262a, #0b0f11); }
+.player-detail-image::after { position: absolute; right: -40px; bottom: -80px; width: 200px; height: 200px; border: 1px solid rgba(0,222,90,.44); border-radius: 50%; content: ''; }
+.player-detail-image img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
+.player-detail-image > span { display: none; position: absolute; bottom: 25px; color: var(--green); font-size: 88px; font-weight: 700; }
+.player-detail-image.is-missing > span { display: block; }
+.player-detail-image-action { background: linear-gradient(145deg, #313b35, #0b0f11); }
+.player-detail-copy { display: flex; min-width: 0; flex-direction: column; justify-content: center; padding: 30px 0; }
+.player-detail-copy h1 { margin: 17px 0 0; overflow: hidden; font-size: clamp(42px, 6vw, 78px); letter-spacing: -.1em; text-overflow: ellipsis; white-space: nowrap; }
+.player-detail-copy p { max-width: 500px; margin: 17px 0 0; color: var(--body); font-size: 12px; line-height: 1.7; }
+.player-detail-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+.player-detail-controls .select-wrap { min-width: 180px; }
+.player-detail-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 25px; }
+.player-detail-actions .primary-button, .player-detail-actions .outline-button { width: auto; }
+.player-detail-stats { margin-top: 60px; }
+.player-detail-stat-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.player-detail-stat { min-width: 0; min-height: 114px; padding: 16px; border: 1px solid var(--line); background: var(--white); }
+.player-detail-stat span { display: block; color: var(--muted); font-size: 10px; }
+.player-detail-stat strong { display: block; overflow: hidden; margin-top: 24px; color: var(--green-dark); font-size: 24px; letter-spacing: -.08em; text-overflow: ellipsis; white-space: nowrap; }
+.player-detail-note { display: grid; grid-template-columns: 90px minmax(0, 1fr); margin-top: 30px; padding-top: 19px; border-top: 1px solid var(--line); color: var(--muted); font-size: 10px; line-height: 1.6; }
+.player-detail-note p { margin: 0; }
+
+/* 승부차기 */
+.penalty-shootout { margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--line); }
+.penalty-heading { align-items: center; }
+.penalty-heading h3 { font-size: 21px; }
+.penalty-row { display: grid; grid-template-columns: 48px minmax(0, 1fr) 45px; align-items: center; gap: 10px; min-height: 48px; border-bottom: 1px solid var(--line); }
+.penalty-row:first-of-type { margin-top: 13px; }
+.penalty-row > strong { font-size: 10px; }
+.penalty-attempts { display: flex; flex-wrap: wrap; gap: 5px; }
+.penalty-attempt { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; color: #fff; font-size: 10px; font-weight: 700; }
+.penalty-attempt.is-goal { background: var(--green-dark); }
+.penalty-attempt.is-miss { background: #a4abad; }
+.penalty-score { color: var(--green-dark); font-size: 13px; text-align: right; }
+
+/* 거래 기록 */
+.trade-result-section { margin-top: 5px; }
+.trade-toolbar { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 20px; }
+.trade-toolbar > span { color: var(--muted); font-size: 10px; }
+.trade-tabs { display: flex; gap: 5px; }
+.trade-tabs button { min-width: 74px; height: 36px; border: 1px solid var(--line); color: var(--muted); background: var(--white); font-size: 11px; font-weight: 700; }
+.trade-tabs button:hover, .trade-tabs button.is-active { border-color: var(--green-dark); color: var(--green-dark); background: var(--soft-green); }
+.trade-list { border-top: 1px solid var(--ink); background: var(--white); }
+.trade-row { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px minmax(120px, .35fr); align-items: center; gap: 13px; min-height: 75px; border-bottom: 1px solid var(--line); }
+.trade-player-image { position: relative; display: grid; place-items: end center; width: 48px; height: 58px; overflow: hidden; background: linear-gradient(145deg, #20262a, #0b0f11); }
+.trade-player-image img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
+.trade-player-image > span { display: none; color: var(--green); font-size: 14px; font-weight: 700; }
+.trade-player-name { min-width: 0; }
+.trade-player-name strong, .trade-player-name small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trade-player-name strong { color: var(--ink); font-size: 12px; }
+.trade-player-name small { margin-top: 5px; color: var(--muted); font-size: 9px; }
+.trade-kind { font-size: 10px; font-weight: 700; }
+.trade-kind.is-buy { color: var(--green-dark); }
+.trade-kind.is-sell { color: #a74d21; }
+.trade-price { color: var(--label); font-size: 11px; text-align: right; }
+
+/* 랭커 액션 이미지 */
+.ranker-summary-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.ranker-player-cell img { flex: 0 0 34px; width: 34px; height: 39px; object-fit: contain; object-position: center bottom; }
+
 @media (max-width: 1100px) {
   .hero-content { gap: 38px; }
   .hero-panel { max-width: 330px; }
   .player-card-grid { grid-template-columns: repeat(3, 1fr); }
   .season-grid { grid-template-columns: repeat(3, 1fr); }
+  .analysis-metric-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .player-detail-stat-grid { grid-template-columns: repeat(3, 1fr); }
 }
 
 @media (max-width: 1024px) {
@@ -467,6 +636,9 @@ button { cursor: pointer; }
   .ranker-result-area { min-height: 0; }
   .ranker-welcome, .ranker-loading { min-height: 410px; }
   .visual-analysis-grid { grid-template-columns: 1fr; }
+  .recent-analysis-grid { grid-template-columns: 1fr; }
+  .owner-compare-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .owner-compare-options .primary-button { grid-column: 1 / -1; }
 }
 
 @media (max-width: 767px) {
@@ -511,6 +683,9 @@ button { cursor: pointer; }
   .content-header { display: block; padding-top: 25px; padding-bottom: 35px; }
   .content-header h1 { font-size: 49px; }
   .content-header p { font-size: 13px; }
+  .player-search-controls { display: block; }
+  .player-search-controls .select-wrap { margin-top: 10px; }
+  .player-search-controls .player-search-box { width: 100%; }
   .player-heading { display: block; padding-top: 45px; padding-bottom: 28px; }
   .player-heading h1 { font-size: 47px; }
   .player-heading .player-actions { margin-top: 24px; }
@@ -528,6 +703,19 @@ button { cursor: pointer; }
   .match-section { margin-top: 52px; }
   .section-toolbar { display: block; }
   .select-wrap { margin-top: 23px; }
+  .analysis-toolbar .select-wrap { margin-top: 18px; }
+  .analysis-metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .analysis-metric { min-height: 108px; padding: 13px; }
+  .analysis-metric strong { margin-top: 16px; font-size: 21px; }
+  .recent-analysis-section, .opponent-history-section { margin-top: 48px; }
+  .recent-analysis-side { gap: 9px; }
+  .analysis-card-heading h3, .penalty-heading h3 { font-size: 21px; }
+  .player-goal-ranking, .trend-chart-card, .opponent-history-card { padding: 17px; }
+  .opponent-history-top { display: block; }
+  .opponent-history-top .text-link { display: inline-block; margin-top: 13px; }
+  .opponent-summary-grid { grid-template-columns: repeat(2, 1fr); }
+  .opponent-summary-grid > div:first-child { grid-column: 1 / -1; }
+  .opponent-match-row { grid-template-columns: 35px 68px minmax(0, 1fr) 15px; gap: 7px; }
   .match-card { gap: 10px; min-height: 118px; padding: 13px; }
   .match-result { flex-basis: 36px; height: 36px; font-size: 11px; }
   .match-topline { gap: 5px 9px; }
@@ -595,6 +783,9 @@ button { cursor: pointer; }
   .player-search-box { display: grid; grid-template-columns: 28px 1fr; gap: 0; padding: 6px; }
   .player-search-box button { grid-column: 1 / -1; width: 100%; margin-top: 5px; }
   .player-search-box input { height: 40px; }
+  .player-card-image-link { display: block; }
+  .player-card-actions { grid-template-columns: 1fr; gap: 0; }
+  .player-card-actions .card-action { margin-top: 12px; }
   .player-results-section { margin-top: 4px; }
   .results-section-heading { display: block; }
   .results-section-heading > span { display: block; margin-top: 11px; }
@@ -605,8 +796,34 @@ button { cursor: pointer; }
   .player-card p { font-size: 9px; }
   .card-action { margin-top: 13px; font-size: 9px; }
   .footer-inner { align-items: start; flex-direction: column; gap: 9px; }
+  .owner-compare-form { padding: 17px; }
+  .owner-compare-input { grid-template-columns: 1fr; gap: 8px; }
+  .compare-vs { width: 48px; height: 31px; margin: 0 auto; }
+  .owner-compare-options { display: block; }
+  .owner-compare-options .select-wrap, .owner-compare-options .primary-button { width: 100%; margin-top: 13px; }
+  .owner-comparison-row { grid-template-columns: minmax(0, 1fr) 82px minmax(0, 1fr); min-height: 54px; }
+  .owner-comparison-row > strong { font-size: 12px; }
+  .owner-comparison-row > span { font-size: 9px; }
+  .owner-flow-grid { grid-template-columns: 1fr; }
+  .player-detail-hero { display: block; padding-top: 34px; }
+  .player-detail-images { min-height: 245px; }
+  .player-detail-copy { padding: 28px 0 0; }
+  .player-detail-copy h1 { font-size: 45px; }
+  .player-detail-copy p { font-size: 11px; }
+  .player-detail-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .player-detail-controls .select-wrap { min-width: 0; }
+  .player-detail-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .player-detail-actions .primary-button, .player-detail-actions .outline-button { width: 100%; }
+  .player-detail-stat-grid { grid-template-columns: repeat(2, 1fr); }
+  .player-detail-note { grid-template-columns: 1fr; gap: 8px; }
+  .penalty-row { grid-template-columns: 39px minmax(0, 1fr) 40px; }
+  .trade-toolbar { align-items: start; flex-direction: column; gap: 12px; }
+  .trade-row { grid-template-columns: 39px minmax(0, 1fr) 38px; gap: 9px; min-height: 68px; }
+  .trade-player-image { width: 39px; height: 49px; }
+  .trade-price { grid-column: 2 / -1; margin-top: -20px; text-align: left; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+

@@ -16,6 +16,7 @@ import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.net.URI;
+import java.util.concurrent.TimeUnit;
 
 @Service
 public class NexonApiClient {
@@ -93,6 +94,21 @@ public class NexonApiClient {
     }
 
     private ResponseEntity<JsonNode> exchangeWithThrottle(URI uri, HttpEntity<?> request) {
+        for (int attempt = 0; attempt < 3; attempt++) {
+            try {
+                return exchangeOnceWithThrottle(uri, request);
+            } catch (HttpStatusCodeException exception) {
+                if (exception.getStatusCode().value() != 429 || attempt == 2) {
+                    throw exception;
+                }
+                waitAfterRateLimit(exception, attempt);
+            }
+        }
+        throw new ApiException(org.springframework.http.HttpStatus.TOO_MANY_REQUESTS,
+                "넥슨 API 호출 한도를 초과했습니다. 잠시 후 다시 시도해 주세요.");
+    }
+
+    private ResponseEntity<JsonNode> exchangeOnceWithThrottle(URI uri, HttpEntity<?> request) {
         synchronized (requestLock) {
             waitForRequestInterval();
             try {
@@ -100,6 +116,33 @@ public class NexonApiClient {
             } finally {
                 lastRequestAt = System.currentTimeMillis();
             }
+        }
+    }
+
+    private void waitAfterRateLimit(HttpStatusCodeException exception, int attempt) {
+        long retryAfterMillis = parseRetryAfterMillis(exception);
+        long exponentialBackoffMillis = 1000L * (attempt + 1);
+        long waitMillis = Math.min(Math.max(retryAfterMillis, exponentialBackoffMillis), 10000L);
+        try {
+            TimeUnit.MILLISECONDS.sleep(waitMillis);
+        } catch (InterruptedException interruptedException) {
+            Thread.currentThread().interrupt();
+            throw new ApiException(org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE,
+                    "넥슨 API 재시도를 준비하는 중 중단되었습니다.");
+        }
+    }
+
+    private long parseRetryAfterMillis(HttpStatusCodeException exception) {
+        String retryAfter = exception.getResponseHeaders() == null
+                ? null : exception.getResponseHeaders().getFirst("Retry-After");
+        if (retryAfter == null || retryAfter.isBlank()) {
+            return 0L;
+        }
+        try {
+            long seconds = Long.parseLong(retryAfter.trim());
+            return seconds <= 0 ? 0L : Math.min(seconds, 10L) * 1000L;
+        } catch (NumberFormatException ignored) {
+            return 0L;
         }
     }
 

@@ -60,6 +60,18 @@ export function decodeGoalTime(value: unknown): number | null {
   return raw
 }
 
+export function isExtraTime(value: unknown): boolean {
+  const raw = Number(value)
+  const periodSize = 2 ** 24
+  return Number.isFinite(raw) && raw >= periodSize * 2 && raw < periodSize * 4
+}
+
+export function isPenaltyShootTime(value: unknown): boolean {
+  const raw = Number(value)
+  const periodSize = 2 ** 24
+  return Number.isFinite(raw) && raw >= periodSize * 4 && raw < periodSize * 5
+}
+
 export function formatShootTime(value: unknown): string {
   const seconds = decodeGoalTime(value)
   if (seconds === null) return '시간 정보 없음'
@@ -90,3 +102,4 @@ export function getShotTypeLabel(value: unknown): string {
   }
   return types[asNumber(value, -1)] ?? '슈팅'
 }
+
