@@ -77,7 +77,7 @@ function formatMetric(value: number | null, maximumFractionDigits = 2): string {
   return value.toLocaleString('ko-KR', { maximumFractionDigits })
 }
 
-const playerPlaceholderImage = '/images/player-placeholder.svg'
+const playerPlaceholderImage = '/images/player-placeholder.png'
 
 function usePlayerPlaceholder(image: HTMLImageElement) {
   if (image.dataset.placeholderFallback === 'true') {
@@ -264,79 +264,33 @@ async function loadRecentMatches(ouid: string, matchType: number, matchCount: nu
 
 function HomeSavedOwners() {
   const [recentOwners, setRecentOwners] = useState<SavedOwner[]>([])
-  const [favoriteOwners, setFavoriteOwners] = useState<SavedOwner[]>([])
 
   useEffect(() => {
     setRecentOwners(readSavedOwners(recentOwnerStorageKey))
-    setFavoriteOwners(readSavedOwners(favoriteOwnerStorageKey))
   }, [])
 
-  if (!recentOwners.length && !favoriteOwners.length) return null
+  if (!recentOwners.length) return null
 
-  function ownerCard(owner: SavedOwner, favorite = false) {
-    return <Link className="saved-owner-card" to={`/player/${encodeURIComponent(owner.ouid)}`} state={{ nickname: owner.nickname }} key={owner.ouid}><span className={`saved-owner-icon ${favorite ? 'is-favorite' : ''}`}>{favorite ? '★' : '↗'}</span><span><strong>{owner.nickname}</strong><small>구단주 전적 다시 보기</small></span><b>→</b></Link>
+  function ownerCard(owner: SavedOwner) {
+    return <Link className="saved-owner-card" to={`/player/${encodeURIComponent(owner.ouid)}`} state={{ nickname: owner.nickname }} key={owner.ouid}><span className="saved-owner-icon">↗</span><span><strong>{owner.nickname}</strong><small>최근 검색한 구단주</small></span><b>→</b></Link>
   }
 
   return (
     <section className="page-shell saved-section">
-      <div className="saved-section-heading"><div><span className="eyebrow">최근 기록</span><h2>다시 보고 싶은 구단주</h2></div><span>이 브라우저에만 저장됩니다.</span></div>
-      <div className="saved-columns">
-        {favoriteOwners.length > 0 && <div className="saved-column"><div className="saved-column-title"><strong>즐겨찾기</strong><span>★</span></div>{favoriteOwners.slice(0, 4).map((owner) => ownerCard(owner, true))}</div>}
-        {recentOwners.length > 0 && <div className="saved-column"><div className="saved-column-title"><strong>최근 검색</strong><span>최근 6개</span></div>{recentOwners.slice(0, 4).map((owner) => ownerCard(owner))}</div>}
-      </div>
+      <div className="saved-section-heading"><span className="eyebrow">최근 검색</span></div>
+      <div className="saved-column">{recentOwners.slice(0, 6).map((owner) => ownerCard(owner))}</div>
     </section>
   )
 }
 
 function HomePage() {
   return (
-    <main>
-      <section className="hero">
-        <div className="hero-grid" aria-hidden="true" />
-        <div className="hero-content page-shell">
-          <div className="hero-copy">
-            <span className="hero-kicker"><span className="pulse-dot" /> FC 온라인 전적 분석</span>
-            <h1>내 기록을 읽고,<br /><em>다음 경기</em>를 준비하다.</h1>
-            <p>구단주명 하나로 레벨·등급·최근 경기 흐름을 확인하고,<br className="desktop-only" /> 선수와 랭커 지표까지 한 화면에서 비교해 보세요.</p>
-            <SearchBox large />
-            <div className="hero-footnote"><span>↳</span> 닉네임은 FC 온라인 구단주명과 정확히 일치해야 합니다.</div>
-          </div>
-          <div className="hero-panel" aria-label="FC 스캔 이용 흐름">
-            <div className="panel-header"><span>FC SCAN</span><span className="panel-status">최근 기록</span></div>
-            <div className="panel-main-copy"><span>전적 · 경기 · 선수</span><strong>전적부터 슈팅까지<br />확인하세요.</strong></div>
-            <div className="hero-path-list">
-              <div><b>01</b><span>구단주 검색</span><i>기본 정보와 등급</i></div>
-              <div><b>02</b><span>경기 흐름 확인</span><i>최근 매치 지표</i></div>
-              <div><b>03</b><span>선수 비교</span><i>랭커 평균 스탯</i></div>
-            </div>
-             <div className="panel-bottom"><span>FC 온라인 경기 기록</span><span>FC SCAN</span></div>
-          </div>
-        </div>
+    <main className="home-page">
+      <section className="page-shell home-search-section">
+        <SearchBox large />
+        <p className="home-search-hint">구단주명을 입력하세요.</p>
       </section>
-
       <HomeSavedOwners />
-
-      <section className="page-shell intro-section">
-        <div className="intro-label"><span className="eyebrow">FC SCAN</span><span className="intro-line" /></div>
-        <div className="intro-copy"><h2>경기 흐름을<br /><span>확인하세요.</span></h2><p>구단주 전적, 경기 상세, 선수별 랭커 기록을 확인합니다.</p></div>
-      </section>
-
-      <section className="page-shell feature-grid">
-        <Link to="/" className="feature-card feature-dark">
-          <span className="feature-index">01</span><strong>구단주<br />전적 검색</strong><p>레벨, 최고 등급, 최근 경기 결과를 확인합니다.</p><span className="feature-icon">⌕</span>
-        </Link>
-        <Link to="/players" className="feature-card">
-          <span className="feature-index">02</span><strong>선수<br />검색</strong><p>같은 이름의 선수를 시즌별로 확인합니다.</p><span className="feature-icon">⌕</span>
-        </Link>
-        <Link to="/rankers" className="feature-card feature-green">
-          <span className="feature-index">03</span><strong>랭커<br />분석</strong><p>선수별 상위 랭커 평균 기록을 비교합니다.</p><span className="feature-icon">↗</span>
-        </Link>
-      </section>
-
-      <section className="page-shell api-strip">
-        <div><span className="eyebrow">기능</span><strong>FC 온라인 경기 분석</strong></div>
-        <div className="strip-list"><span>전적</span><span>경기 상세</span><span>선수 카드</span><span>랭커 비교</span></div>
-      </section>
     </main>
   )
 }
@@ -748,14 +702,13 @@ function PlayerSearchPage() {
 
   return (
     <main className="utility-page player-search-page">
-      <section className="page-shell content-header"><span className="eyebrow">선수 검색</span><h1>찾고 싶은 선수를<br /><em>이름으로 검색하세요.</em></h1><p>선수 이름으로 검색하고 시즌별 카드를 확인합니다.</p><div className="player-search-controls"><form className="search-box player-search-box" onSubmit={submit}><span className="search-box-icon" aria-hidden="true">⌕</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="예: 호나우두, 음바페, 손흥민" aria-label="선수 이름 검색" /><button type="submit">선수 검색 <span aria-hidden="true">↗</span></button></form><label className="select-wrap">시즌 필터<select value={selectedSeason} onChange={(event) => setSelectedSeason(event.target.value)}><option value="all">전체 시즌</option>{seasons.map((season, index) => { const id = asNumber(season.seasonId, -1); return id >= 0 ? <option key={`${id}-${index}`} value={id}>{asString(season.className, `시즌 ${id}`)}</option> : null })}</select></label></div></section>
+      <section className="page-shell player-search-toolbar"><form className="search-box player-search-box" onSubmit={submit}><span className="search-box-icon" aria-hidden="true">⌕</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="예: 호나우두, 음바페, 손흥민" aria-label="선수 이름 검색" /><button type="submit">선수 검색 <span aria-hidden="true">↗</span></button></form><label className="select-wrap">시즌 필터<select value={selectedSeason} onChange={(event) => setSelectedSeason(event.target.value)}><option value="all">전체 시즌</option>{seasons.map((season, index) => { const id = asNumber(season.seasonId, -1); return id >= 0 ? <option key={`${id}-${index}`} value={id}>{asString(season.className, `시즌 ${id}`)}</option> : null })}</select></label></section>
       <section className="page-shell player-results-section">
         <div className="results-section-heading"><div><span className="eyebrow">검색 결과</span><h2>{searched ? `'${submittedQuery}' 검색 결과` : '선수 카드를 찾아보세요'}</h2></div>{searched && <span>{results.length}개 결과</span>}</div>
         {loading && <StatusMessage type="loading" message="선수 카드를 찾는 중입니다." />}
         {!loading && error && <StatusMessage type="error" message={error} />}
         {!loading && !error && searched && !results.length && <StatusMessage type="empty" message="검색 결과가 없습니다. 선수 이름을 조금 다르게 입력해 보세요." />}
         {!loading && !error && results.length > 0 && <div className="player-list">{results.map((player) => <article className="player-list-row" key={player.id}><Link className="player-list-image-link" to={`/player-card/${player.id}?playerName=${encodeURIComponent(player.name)}`} aria-label={`${player.name} 선수 상세 보기`}><div className="player-list-image"><img src={api.getPlayerActionImageUrl(player.id)} alt={`${player.name} 액션샷`} loading="lazy" onError={(event) => handlePlayerActionImageError(event, player.id)} /></div></Link><div className="player-list-info"><div className="player-list-name"><SeasonBadge player={player} seasons={seasons} className="player-list-season-badge" /><h3>{player.name}</h3></div></div><div className="player-list-actions"><Link className="list-action" to={`/player-card/${player.id}?playerName=${encodeURIComponent(player.name)}`}>선수 상세 <span>↗</span></Link><Link className="list-action" to={`/rankers?playerId=${player.id}&playerName=${encodeURIComponent(player.name)}`}>랭커 비교 <span>↗</span></Link></div></article>)}</div>}
-        {!searched && <div className="player-search-guide"><span className="guide-symbol">⌕</span><strong>선수 이름을 입력하면<br />시즌별 카드가 나타납니다.</strong><p>선수 목록을 기준으로 시즌별 카드를 찾아드립니다.</p></div>}
       </section>
     </main>
   )
@@ -809,7 +762,6 @@ function TradePage() {
 
   return (
     <main className="utility-page trade-page">
-      <section className="page-shell content-header"><span className="eyebrow">거래 기록</span><h1>거래 기록을<br /><em>확인하세요.</em></h1><p>구매·판매 기록을 확인합니다.</p></section>
       <section className="page-shell trade-result-section"><div className="trade-toolbar"><div className="trade-tabs" role="tablist" aria-label="거래 유형"><button type="button" className={tradeType === 'buy' ? 'is-active' : ''} onClick={() => setTradeType('buy')}>구매</button><button type="button" className={tradeType === 'sell' ? 'is-active' : ''} onClick={() => setTradeType('sell')}>판매</button></div><span>최근 20건</span></div>{loading && <StatusMessage type="loading" message="거래 기록을 불러오는 중입니다." />}{!loading && error && <StatusMessage type="error" message={error} />}{!loading && !error && !rows.length && <StatusMessage type="empty" message="표시할 거래 기록이 없습니다." />}{!loading && !error && rows.length > 0 && <div className="trade-list">{rows.map((row, index) => { const playerId = asString(getTradeValue(row, ['spid', 'spId', 'playerId'])); const playerName = playerNames[playerId] ?? '선수 정보 없음'; const date = getTradeValue(row, ['tradeDate', 'date', 'createDate']); const price = Number(getTradeValue(row, ['price', 'tradePrice', 'value', 'money'])); return <article className="trade-row" key={`${playerId}-${String(date)}-${index}`}><div className="trade-player-image">{playerId && <img src={api.getPlayerActionImageUrl(playerId)} alt={`${playerName} 액션샷`} loading="lazy" onError={(event) => handlePlayerActionImageError(event, playerId)} />}<span>FC</span></div><div className="trade-player-name"><strong>{playerName}</strong><small>{date ? formatDate(date) : '거래 일시 정보 없음'}</small></div><span className={`trade-kind ${tradeType === 'buy' ? 'is-buy' : 'is-sell'}`}>{tradeType === 'buy' ? '구매' : '판매'}</span><strong className="trade-price">{Number.isFinite(price) ? `${formatNumber(price)} BP` : '가격 정보 없음'}</strong></article>})}</div>}</section>
     </main>
   )
@@ -918,7 +870,7 @@ function PlayerDetailPage() {
       <div className="page-shell breadcrumb"><Link to="/players">선수 검색</Link><span>/</span><strong>{player.name}</strong></div>
       <section className="page-shell player-detail-hero">
         <div className="player-detail-images"><div className="player-detail-image player-detail-image-action"><img src={api.getPlayerActionImageUrl(player.id)} alt={`${player.name} 액션 이미지`} onError={(event) => handlePlayerActionImageError(event, player.id)} /></div></div>
-        <div className="player-detail-copy"><span className="eyebrow">선수 정보</span><div className="player-detail-name"><SeasonBadge player={player} seasons={seasons} className="player-detail-season-badge" /><h1>{player.name}</h1></div><p>선수 카드와 랭커 평균 기록입니다.</p><div className="player-detail-controls"><label className="select-wrap">포지션<select value={selectedPosition} onChange={(event) => setSelectedPosition(Number(event.target.value))}>{positions.map((item) => <option key={getPositionId(item)} value={getPositionId(item)}>{getPositionName(item)}</option>)}</select></label><label className="select-wrap">매치 종류<select value={selectedMatchType} onChange={(event) => setSelectedMatchType(Number(event.target.value))}>{matchTypes.map((item) => <option key={getMatchTypeId(item)} value={getMatchTypeId(item)}>{getMatchTypeName(item)}</option>)}</select></label></div><div className="player-detail-actions"><Link className="primary-button" to={`/rankers?playerId=${player.id}&playerName=${encodeURIComponent(player.name)}`}>랭커 비교에 추가 ↗</Link><Link className="outline-button" to="/players">다른 선수 찾기</Link></div></div>
+        <div className="player-detail-copy"><span className="eyebrow">선수 정보</span><div className="player-detail-name"><SeasonBadge player={player} seasons={seasons} className="player-detail-season-badge" /><h1>{player.name}</h1></div><p>선수 카드와 랭커 평균 기록입니다.</p><div className="player-detail-controls"><label className="select-wrap">포지션<select value={selectedPosition} onChange={(event) => setSelectedPosition(Number(event.target.value))}>{positions.map((item) => <option key={getPositionId(item)} value={getPositionId(item)}>{getPositionName(item)}</option>)}</select></label><label className="select-wrap">매치 종류<select value={selectedMatchType} onChange={(event) => setSelectedMatchType(Number(event.target.value))}>{matchTypes.map((item) => <option key={getMatchTypeId(item)} value={getMatchTypeId(item)}>{getMatchTypeName(item)}</option>)}</select></label></div><div className="player-detail-actions"><Link className="primary-button" to={`/rankers?playerId=${player.id}&playerName=${encodeURIComponent(player.name)}`}><span>랭커 비교에 추가</span><span aria-hidden="true">↗</span></Link><Link className="outline-button" to="/players">다른 선수 찾기</Link></div></div>
       </section>
       <section className="page-shell player-detail-stats"><div className="section-toolbar"><SectionTitle eyebrow="랭커 기록" title="선수 성능 요약" description="선택한 포지션과 매치 종류의 평균 기록입니다." /></div>{rankerLoading && <StatusMessage type="loading" message="선수 랭커 기록을 불러오는 중입니다." />}{!rankerLoading && rankerError && <StatusMessage type="error" message={rankerError} />}{!rankerLoading && !rankerError && <div className="player-detail-stat-grid">{statRows.map((item) => <div className="player-detail-stat" key={item.label}><span>{item.label}</span><strong>{item.value}</strong></div>)}</div>}</section>
     </main>
@@ -1019,7 +971,6 @@ function OwnerComparePage() {
 
   return (
     <main className="utility-page compare-page">
-      <section className="page-shell content-header"><span className="eyebrow">구단주 비교</span><h1>두 구단주의 기록을<br /><em>나란히 비교하세요.</em></h1><p>두 구단주의 최근 경기 기록을 비교합니다.</p></section>
       <section className="page-shell owner-compare-form-section"><form className="owner-compare-form" onSubmit={submit}><div className="owner-compare-input"><label>첫 번째 구단주<input value={leftNickname} onChange={(event) => setLeftNickname(event.target.value)} placeholder="닉네임 입력" /></label><span className="compare-vs">VS</span><label>두 번째 구단주<input value={rightNickname} onChange={(event) => setRightNickname(event.target.value)} placeholder="닉네임 입력" /></label></div><div className="owner-compare-options"><label className="select-wrap">매치 종류<select value={matchType} onChange={(event) => setMatchType(Number(event.target.value))}>{matchTypes.map((item) => <option key={getMatchTypeId(item)} value={getMatchTypeId(item)}>{getMatchTypeName(item)}</option>)}</select></label><label className="select-wrap">분석 범위<select value={matchCount} onChange={(event) => setMatchCount(Number(event.target.value))}><option value={5}>최근 5경기</option><option value={10}>최근 10경기</option><option value={20}>최근 20경기</option></select></label><button className="primary-button" type="submit" disabled={loading}>{loading ? '불러오는 중…' : '비교 시작하기 ↗'}</button></div></form></section>
       <section className="page-shell owner-compare-result-section">{error && <StatusMessage type="error" message={error} />}{loading && <div className="compare-loading"><span className="loader" /><strong>최근 경기 기록을 불러오는 중입니다.</strong></div>}{!loading && !error && comparison && <><div className="section-toolbar"><SectionTitle eyebrow="비교 결과" title="최근 경기 비교 결과" /><span className="summary-sample">{comparison.left.matches.length} / {comparison.right.matches.length}경기 조회</span></div><OwnerComparisonTable left={comparison.left} right={comparison.right} /></>}{!loading && !error && !comparison && <div className="compare-empty"><span>VS</span><strong>두 닉네임을 입력하면<br />비교 결과가 나타납니다.</strong><p>승률, 득실, 슈팅 효율, 최근 흐름을 비교합니다.</p></div>}</section>
     </main>
@@ -1419,11 +1370,6 @@ function RankersPage() {
 
   return (
     <main className="utility-page ranker-page">
-      <section className="page-shell content-header ranker-header">
-        <div><span className="eyebrow">랭커 분석</span><h1>선수 기록을<br /><em>비교해보세요.</em></h1><p>선수와 포지션을 선택하면 상위 랭커 평균 기록을 확인할 수 있습니다.</p></div>
-        <div className="ranker-header-note"><span className="header-note-symbol">✦</span><strong>20경기 평균</strong><small>선수별 포지션을 기준으로 비교</small></div>
-      </section>
-
       <section className="page-shell ranker-layout">
         <form className="ranker-form" onSubmit={submit}>
           <div className="form-heading"><span className="feature-index">01 / 설정</span><h2>선수를 골라주세요</h2><p>선수 이름으로 검색하고 포지션을 선택하세요.</p></div>
@@ -1456,7 +1402,7 @@ function RankersPage() {
         <div className="ranker-result-area">
           {error && <StatusMessage type="error" message={error} />}
           {loading && <div className="ranker-loading"><span className="loader" /><strong>랭커 기록을 불러오는 중입니다.</strong></div>}
-          {!loading && !error && !result && <div className="ranker-welcome"><span className="welcome-mark">↗</span><span className="eyebrow">비교 결과</span><h2>선수를 선택하면<br /><em>비교 결과가 나타납니다.</em></h2><div className="welcome-steps"><div><b>1</b><span>선수 검색</span></div><div><b>2</b><span>포지션 지정</span></div><div><b>3</b><span>결과 비교</span></div></div></div>}
+          {!loading && !error && !result && <div className="ranker-welcome"><span className="eyebrow">비교 결과</span><p>선수를 선택하고 비교를 시작하세요.</p></div>}
           {!loading && !error && result && <RankerInsights rows={result} selected={selected} positions={positions} seasons={seasons} />}
         </div>
       </section>
@@ -1514,7 +1460,6 @@ function MetadataPage() {
 
   return (
     <main className="utility-page metadata-page">
-      <section className="page-shell content-header"><span className="eyebrow">게임 정보</span><h1>게임 정보를<br /><em>확인하세요.</em></h1><p>매치 종류, 등급, 시즌, 포지션 정보를 확인할 수 있습니다.</p></section>
       <section className="page-shell metadata-grid">
         {metadataDefinitions.map((definition) => <button type="button" className={`metadata-card ${activeKey === definition.key ? 'is-active' : ''}`} key={definition.key} onClick={() => { setActiveKey(definition.key); setQuery('') }}><span className="feature-index">{definition.label}</span><strong>{loading ? '—' : formatNumber(data[definition.key]?.length)}</strong><p>{definition.description}</p></button>)}
       </section>
