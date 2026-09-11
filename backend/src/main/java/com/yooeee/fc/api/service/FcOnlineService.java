@@ -110,7 +110,7 @@ public class FcOnlineService {
 
     public JsonNode searchPlayers(String query, int limit) {
         String normalizedQuery = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
-        int safeLimit = Math.min(Math.max(limit, 1), 20);
+        int safeLimit = Math.min(Math.max(limit, 1), 24);
         com.fasterxml.jackson.databind.node.ArrayNode result = com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.arrayNode();
 
         if (normalizedQuery.isEmpty()) {

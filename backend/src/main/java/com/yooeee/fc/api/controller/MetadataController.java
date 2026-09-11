@@ -25,7 +25,7 @@ public class MetadataController {
 
     @GetMapping("/players/search")
     public JsonNode searchPlayers(@RequestParam @NotBlank String query,
-                                  @RequestParam(defaultValue = "8") @Min(1) @Max(20) int limit) {
+                                  @RequestParam(defaultValue = "8") @Min(1) @Max(24) int limit) {
         return service.searchPlayers(query, limit);
     }
 
