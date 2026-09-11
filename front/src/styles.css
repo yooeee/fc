@@ -904,3 +904,25 @@ button { cursor: pointer; }
 }
 
 
+
+/* 홈 검색 화면 */
+.home-page { min-height: calc(100vh - 142px); padding: 0; }
+.home-search-section { display: flex; align-items: center; justify-content: center; width: 100%; min-height: calc(100vh - 142px); padding: 48px 24px 96px; }
+.home-search-wrap { width: min(100%, 720px); margin: 0 auto; }
+.home-search-wrap .search-box { width: 100%; max-width: none; }
+.home-search-wrap .search-box-large { border-radius: 5px; box-shadow: 0 10px 30px rgba(23, 25, 29, .06); }
+.recent-searches { width: 100%; margin-top: 26px; }
+.recent-search-heading { display: flex; align-items: center; justify-content: space-between; padding: 0 2px; color: var(--muted); font-size: 11px; }
+.recent-search-heading > span:first-child { color: var(--label); font-size: 12px; font-weight: 700; }
+.recent-search-heading > span:last-child { font-size: 10px; }
+.recent-search-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.recent-search-item { display: flex; align-items: center; justify-content: space-between; min-width: 0; min-height: 46px; padding: 0 14px; border: 1px solid var(--line); color: var(--ink); background: var(--white); transition: border-color 120ms ease, background 120ms ease, transform 120ms ease; }
+.recent-search-item:hover { border-color: var(--green-dark); background: var(--soft-green); transform: translateY(-1px); }
+.recent-search-name { overflow: hidden; font-size: 12px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.recent-search-arrow { margin-left: 12px; color: var(--green-dark); font-size: 17px; }
+
+@media (max-width: 700px) {
+  .home-search-section { min-height: calc(100vh - 132px); align-items: flex-start; padding: 82px 16px 80px; }
+  .home-search-wrap { width: 100%; }
+  .recent-search-list { grid-template-columns: 1fr; }
+}

@@ -271,14 +271,20 @@ function HomeSavedOwners() {
 
   if (!recentOwners.length) return null
 
-  function ownerCard(owner: SavedOwner) {
-    return <Link className="saved-owner-card" to={`/player/${encodeURIComponent(owner.ouid)}`} state={{ nickname: owner.nickname }} key={owner.ouid}><span className="saved-owner-icon">↗</span><span><strong>{owner.nickname}</strong><small>최근 검색한 구단주</small></span><b>→</b></Link>
-  }
-
   return (
-    <section className="page-shell saved-section">
-      <div className="saved-section-heading"><span className="eyebrow">최근 검색</span></div>
-      <div className="saved-column">{recentOwners.slice(0, 6).map((owner) => ownerCard(owner))}</div>
+    <section className="recent-searches" aria-labelledby="recent-searches-title">
+      <div className="recent-search-heading">
+        <span id="recent-searches-title">최근 검색</span>
+        <span>{recentOwners.length}</span>
+      </div>
+      <div className="recent-search-list">
+        {recentOwners.slice(0, 6).map((owner) => (
+          <Link className="recent-search-item" to={`/player/${encodeURIComponent(owner.ouid)}`} state={{ nickname: owner.nickname }} key={owner.ouid}>
+            <span className="recent-search-name">{owner.nickname}</span>
+            <span className="recent-search-arrow" aria-hidden="true">↗</span>
+          </Link>
+        ))}
+      </div>
     </section>
   )
 }
@@ -286,11 +292,12 @@ function HomeSavedOwners() {
 function HomePage() {
   return (
     <main className="home-page">
-      <section className="page-shell home-search-section">
-        <SearchBox large />
-        <p className="home-search-hint">구단주명을 입력하세요.</p>
+      <section className="home-search-section">
+        <div className="home-search-wrap">
+          <SearchBox large />
+          <HomeSavedOwners />
+        </div>
       </section>
-      <HomeSavedOwners />
     </main>
   )
 }
