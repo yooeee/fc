@@ -676,27 +676,21 @@ function getSeasonMeta(player: PlayerMeta, seasons: SeasonMeta[]): SeasonMeta | 
 }
 
 function getSeasonLabel(player: PlayerMeta, seasons: SeasonMeta[]): string {
-  const seasonId = getSeasonIdFromSpid(player.id)
   const season = getSeasonMeta(player, seasons)
-  if (!season) return `시즌 ${seasonId}`
-  const name = asString(season.className, `시즌 ${seasonId}`)
-  const parenthesisIndex = name.indexOf(' (')
-  return parenthesisIndex > 0 ? name.slice(0, parenthesisIndex) : name
+  return asString(season?.className, '시즌 정보 없음')
 }
 
 function SeasonBadge({ player, seasons, className = '' }: { player: PlayerMeta; seasons: SeasonMeta[]; className?: string }) {
   const season = getSeasonMeta(player, seasons)
-  const seasonId = getSeasonIdFromSpid(player.id)
   const seasonLabel = getSeasonLabel(player, seasons)
   const seasonImage = asString(season?.seasonImg)
 
   return (
-    <span className={`season-badge ${className}`.trim()}>
+    <span className={`season-badge ${className}`.trim()} title={seasonLabel} aria-label={`${seasonLabel} 시즌 아이콘`}>
       <span className={`season-badge-icon ${seasonImage ? '' : 'is-missing'}`.trim()}>
         {seasonImage && <img src={seasonImage} alt="" loading="lazy" onError={(event) => { event.currentTarget.style.display = 'none'; event.currentTarget.parentElement?.classList.add('is-missing') }} />}
         <span className="season-badge-fallback">FC</span>
       </span>
-      <span className="season-badge-copy"><strong>{seasonLabel}</strong><small>SEASON {seasonId}</small></span>
     </span>
   )
 }
@@ -745,7 +739,7 @@ function PlayerSearchPage() {
         {loading && <StatusMessage type="loading" message="선수 카드를 찾는 중입니다." />}
         {!loading && error && <StatusMessage type="error" message={error} />}
         {!loading && !error && searched && !results.length && <StatusMessage type="empty" message="검색 결과가 없습니다. 선수 이름을 조금 다르게 입력해 보세요." />}
-        {!loading && !error && results.length > 0 && <div className="player-card-grid">{results.map((player) => <article className="player-card" key={player.id}><Link className="player-card-image-link" to={`/player-card/${player.id}?playerName=${encodeURIComponent(player.name)}`} aria-label={`${player.name} 선수 상세 보기`}><div className="player-card-image"><img src={api.getPlayerImageUrl(player.id)} alt="" loading="lazy" onError={(event) => handlePlayerImageError(event, player.id)} /><span className="player-card-fallback">{player.name.slice(0, 1)}</span></div></Link><div className="player-card-body"><SeasonBadge player={player} seasons={seasons} /><h3>{player.name}</h3><p>시즌 카드와 랭커 지표를 확인하세요.</p><div className="player-card-actions"><Link className="card-action" to={`/player-card/${player.id}?playerName=${encodeURIComponent(player.name)}`}>선수 상세 <span>↗</span></Link><Link className="card-action" to={`/rankers?playerId=${player.id}&playerName=${encodeURIComponent(player.name)}`}>랭커 비교 <span>↗</span></Link></div></div></article>)}</div>}
+        {!loading && !error && results.length > 0 && <div className="player-card-grid">{results.map((player) => <article className="player-card" key={player.id}><Link className="player-card-image-link" to={`/player-card/${player.id}?playerName=${encodeURIComponent(player.name)}`} aria-label={`${player.name} 선수 상세 보기`}><div className="player-card-image"><SeasonBadge player={player} seasons={seasons} className="player-card-season-badge" /><img src={api.getPlayerImageUrl(player.id)} alt="" loading="lazy" onError={(event) => handlePlayerImageError(event, player.id)} /><span className="player-card-fallback">{player.name.slice(0, 1)}</span></div></Link><div className="player-card-body"><h3>{player.name}</h3><p>시즌 카드와 랭커 지표를 확인하세요.</p><div className="player-card-actions"><Link className="card-action" to={`/player-card/${player.id}?playerName=${encodeURIComponent(player.name)}`}>선수 상세 <span>↗</span></Link><Link className="card-action" to={`/rankers?playerId=${player.id}&playerName=${encodeURIComponent(player.name)}`}>랭커 비교 <span>↗</span></Link></div></div></article>)}</div>}
         {!searched && <div className="player-search-guide"><span className="guide-symbol">⌕</span><strong>선수 이름을 입력하면<br />시즌별 카드가 나타납니다.</strong><p>선수 목록을 기준으로 시즌별 카드를 찾아드립니다.</p></div>}
       </section>
     </main>
@@ -908,8 +902,8 @@ function PlayerDetailPage() {
     <main className="utility-page player-detail-page">
       <div className="page-shell breadcrumb"><Link to="/players">선수 검색</Link><span>/</span><strong>{player.name}</strong></div>
       <section className="page-shell player-detail-hero">
-        <div className="player-detail-images"><div className="player-detail-image player-detail-image-main"><img src={api.getPlayerImageUrl(player.id)} alt={`${player.name} 선수 이미지`} onError={(event) => handlePlayerImageError(event, player.id)} /><span>{player.name.slice(0, 1)}</span></div><div className="player-detail-image player-detail-image-action"><img src={api.getPlayerActionImageUrl(player.id)} alt={`${player.name} 액션 이미지`} onError={(event) => { event.currentTarget.style.display = 'none'; event.currentTarget.parentElement?.classList.add('is-missing') }} /><span>{player.name.slice(0, 1)}</span></div></div>
-        <div className="player-detail-copy"><span className="eyebrow">PLAYER CARD</span><SeasonBadge player={player} seasons={seasons} className="player-detail-season-badge" /><h1>{player.name}</h1><p>{seasonLabel} 시즌 카드의 랭커 평균 기록을 확인할 수 있습니다.</p><div className="player-detail-controls"><label className="select-wrap">포지션<select value={selectedPosition} onChange={(event) => setSelectedPosition(Number(event.target.value))}>{positions.map((item) => <option key={getPositionId(item)} value={getPositionId(item)}>{getPositionName(item)}</option>)}</select></label><label className="select-wrap">매치 종류<select value={selectedMatchType} onChange={(event) => setSelectedMatchType(Number(event.target.value))}>{matchTypes.map((item) => <option key={getMatchTypeId(item)} value={getMatchTypeId(item)}>{getMatchTypeName(item)}</option>)}</select></label></div><div className="player-detail-actions"><Link className="primary-button" to={`/rankers?playerId=${player.id}&playerName=${encodeURIComponent(player.name)}`}>랭커 비교에 추가 ↗</Link><Link className="outline-button" to="/players">다른 선수 찾기</Link></div></div>
+        <div className="player-detail-images"><div className="player-detail-image player-detail-image-main"><SeasonBadge player={player} seasons={seasons} className="player-detail-season-badge" /><img src={api.getPlayerImageUrl(player.id)} alt={`${player.name} 선수 이미지`} onError={(event) => handlePlayerImageError(event, player.id)} /><span>{player.name.slice(0, 1)}</span></div><div className="player-detail-image player-detail-image-action"><img src={api.getPlayerActionImageUrl(player.id)} alt={`${player.name} 액션 이미지`} onError={(event) => { event.currentTarget.style.display = 'none'; event.currentTarget.parentElement?.classList.add('is-missing') }} /><span>{player.name.slice(0, 1)}</span></div></div>
+        <div className="player-detail-copy"><span className="eyebrow">PLAYER CARD</span><h1>{player.name}</h1><p>선수 카드의 랭커 평균 기록을 확인할 수 있습니다.</p><div className="player-detail-controls"><label className="select-wrap">포지션<select value={selectedPosition} onChange={(event) => setSelectedPosition(Number(event.target.value))}>{positions.map((item) => <option key={getPositionId(item)} value={getPositionId(item)}>{getPositionName(item)}</option>)}</select></label><label className="select-wrap">매치 종류<select value={selectedMatchType} onChange={(event) => setSelectedMatchType(Number(event.target.value))}>{matchTypes.map((item) => <option key={getMatchTypeId(item)} value={getMatchTypeId(item)}>{getMatchTypeName(item)}</option>)}</select></label></div><div className="player-detail-actions"><Link className="primary-button" to={`/rankers?playerId=${player.id}&playerName=${encodeURIComponent(player.name)}`}>랭커 비교에 추가 ↗</Link><Link className="outline-button" to="/players">다른 선수 찾기</Link></div></div>
       </section>
       <section className="page-shell player-detail-stats"><div className="section-toolbar"><SectionTitle eyebrow="RANKER DATA" title="선수 성능 요약" description="선택한 포지션과 매치 종류의 상위 랭커 평균값입니다." /><SeasonBadge player={player} seasons={seasons} className="is-compact" /></div>{rankerLoading && <StatusMessage type="loading" message="선수 랭커 기록을 불러오는 중입니다." />}{!rankerLoading && rankerError && <StatusMessage type="error" message={rankerError} />}{!rankerLoading && !rankerError && <div className="player-detail-stat-grid">{statRows.map((item) => <div className="player-detail-stat" key={item.label}><span>{item.label}</span><strong>{item.value}</strong></div>)}</div>}</section>
       <section className="page-shell player-detail-note"><span>기록 안내</span><p>선수 상세 수치는 넥슨 Open API가 제공하는 상위 랭커 평균 데이터가 있을 때 표시됩니다. 포지션과 매치 종류를 바꾸면 같은 선수의 다른 조건을 확인할 수 있습니다.</p></section>

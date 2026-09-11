@@ -316,7 +316,10 @@ button { cursor: pointer; }
 .season-badge-copy { display: flex; min-width: 0; flex-direction: column; gap: 3px; }
 .season-badge-copy strong { overflow: hidden; color: var(--green-dark); font-size: 10px; font-weight: 800; letter-spacing: .05em; text-overflow: ellipsis; white-space: nowrap; }
 .season-badge-copy small { color: var(--muted); font-size: 8px; letter-spacing: .1em; }
-.player-detail-season-badge { margin-top: 20px; }
+.player-card-season-badge { position: absolute; top: 10px; left: 10px; z-index: 3; }
+.player-card-season-badge .season-badge-icon { flex-basis: 48px; width: 48px; height: 48px; border-color: rgba(255, 255, 255, .35); background: rgba(255, 255, 255, .94); box-shadow: 0 5px 15px rgba(0, 0, 0, .2); }
+.player-detail-season-badge { position: absolute; top: 14px; left: 14px; z-index: 3; margin: 0; }
+.player-detail-season-badge .season-badge-icon { flex-basis: 52px; width: 52px; height: 52px; border-color: rgba(255, 255, 255, .38); background: rgba(255, 255, 255, .95); box-shadow: 0 7px 18px rgba(0, 0, 0, .24); }
 .season-badge.is-compact { flex: 0 0 auto; }
 .season-badge.is-compact .season-badge-icon { flex-basis: 30px; width: 30px; height: 30px; }
 .season-badge.is-compact .season-badge-copy strong { font-size: 9px; }
@@ -822,7 +825,7 @@ button { cursor: pointer; }
   .player-detail-hero { display: block; padding-top: 34px; }
   .player-detail-images { min-height: 245px; }
   .player-detail-image { padding-right: 10px; padding-left: 10px; }
-  .player-detail-season-badge { margin-top: 16px; }
+  .player-detail-season-badge { top: 10px; left: 10px; margin: 0; }
   .player-detail-copy { padding: 28px 0 0; }
   .player-detail-copy h1 { font-size: 45px; }
   .player-detail-copy p { font-size: 11px; }
