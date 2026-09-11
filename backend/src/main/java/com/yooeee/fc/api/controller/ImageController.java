@@ -2,13 +2,17 @@ package com.yooeee.fc.api.controller;
 
 import com.yooeee.fc.api.service.FcOnlineService;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import org.springframework.http.CacheControl;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.Map;
+import java.time.Duration;
 
 @Validated
 @RestController
@@ -22,7 +26,12 @@ public class ImageController {
     }
 
     @GetMapping("/players/{playerId}")
-    public Map<String, String> playerImages(@PathVariable @NotBlank String playerId) {
-        return service.getPlayerImageUrls(playerId);
+    public ResponseEntity<byte[]> playerImage(
+            @PathVariable @NotBlank @Pattern(regexp = "\\d{1,12}") String playerId) {
+        return ResponseEntity.ok()
+                .contentType(MediaType.IMAGE_PNG)
+                .cacheControl(CacheControl.maxAge(Duration.ofHours(6)).cachePublic())
+                .body(service.getPlayerImage(playerId));
     }
 }
+

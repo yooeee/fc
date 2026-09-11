@@ -32,6 +32,7 @@ public class FcOnlineService {
     private final TtlCache<JsonNode> matchesCache = new TtlCache<>();
     private final TtlCache<JsonNode> matchDetailCache = new TtlCache<>();
     private final TtlCache<JsonNode> rankerStatsCache = new TtlCache<>();
+    private final TtlCache<byte[]> playerImageCache = new TtlCache<>();
 
     public FcOnlineService(NexonApiClient apiClient, NexonProperties properties) {
         this.apiClient = apiClient;
@@ -152,12 +153,15 @@ public class FcOnlineService {
         return result;
     }
 
-    public Map<String, String> getPlayerImageUrls(String playerId) {
-        String baseUrl = properties.getImageBaseUrl().replaceAll("/$", "");
-        Map<String, String> result = new LinkedHashMap<>();
-        result.put("player", baseUrl + "/live/externalAssets/common/players/p" + playerId + ".png");
-        result.put("action", baseUrl + "/live/externalAssets/common/playersAction/p" + playerId + ".png");
-        return result;
+    public byte[] getPlayerImage(String playerId) {
+        String normalizedPlayerId = playerId == null ? "" : playerId.trim();
+        if (!normalizedPlayerId.matches("\\d{1,12}")) {
+            throw new IllegalArgumentException("선수 이미지 ID가 올바르지 않습니다.");
+        }
+
+        String imagePath = "/live/externalAssets/common/players/p" + normalizedPlayerId + ".png";
+        return playerImageCache.get("player-image:" + normalizedPlayerId, Duration.ofHours(6),
+                () -> apiClient.getImage(imagePath));
     }
 
     private MultiValueMap<String, String> params(String key, String value) {
@@ -166,3 +170,4 @@ public class FcOnlineService {
         return params;
     }
 }
+

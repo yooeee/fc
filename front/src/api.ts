@@ -43,8 +43,7 @@ export const api = {
   },
 
   getPlayerImageUrl(id: number | string) {
-    const imageBase = (import.meta.env.VITE_NEXON_IMAGE_BASE_URL?.trim() || 'https://fco.dn.nexoncdn.co.kr').replace(/\/+$/, '')
-    return `${imageBase}/live/externalAssets/common/players/p${id}.png`
+    return `${API_BASE}/images/players/${encodeURIComponent(String(id))}`
   },
 
   getPlayerSummary(ouid: string) {
@@ -126,3 +125,4 @@ export function formatRelativeDate(value: unknown): string {
   if (elapsedSeconds < 60 * 60 * 24 * 7) return `${Math.floor(elapsedSeconds / (60 * 60 * 24))}일 전`
   return formatDate(value)
 }
+

@@ -60,6 +60,38 @@ public class NexonApiClient {
         }
     }
 
+    public byte[] getImage(String path) {
+        URI uri = UriComponentsBuilder.fromHttpUrl(properties.getImageBaseUrl())
+                .path(path)
+                .build()
+                .toUri();
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setAccept(java.util.List.of(MediaType.IMAGE_PNG, MediaType.ALL));
+        headers.set(HttpHeaders.USER_AGENT, "FC-SCAN/1.0");
+        if (properties.getImageReferer() != null && !properties.getImageReferer().isBlank()) {
+            headers.set("Referer", properties.getImageReferer().trim());
+        }
+
+        try {
+            ResponseEntity<byte[]> response = restTemplate.exchange(
+                    uri, HttpMethod.GET, new HttpEntity<>(headers), byte[].class);
+            byte[] body = response.getBody();
+            if (body == null || body.length == 0) {
+                throw new ApiException(org.springframework.http.HttpStatus.NOT_FOUND,
+                        "해당 선수 이미지를 찾을 수 없습니다.");
+            }
+            return body;
+        } catch (HttpStatusCodeException exception) {
+            throw mapImageException(exception);
+        } catch (ApiException exception) {
+            throw exception;
+        } catch (Exception exception) {
+            throw new ApiException(org.springframework.http.HttpStatus.BAD_GATEWAY,
+                    "넥슨 이미지 서버에 연결할 수 없습니다.");
+        }
+    }
+
     private ResponseEntity<JsonNode> exchangeWithThrottle(URI uri, HttpEntity<?> request) {
         synchronized (requestLock) {
             waitForRequestInterval();
@@ -109,4 +141,18 @@ public class NexonApiClient {
                     "넥슨 API에서 응답을 받지 못했습니다.");
         };
     }
+
+    private ApiException mapImageException(HttpStatusCodeException exception) {
+        return switch (exception.getStatusCode().value()) {
+            case 403 -> new ApiException(org.springframework.http.HttpStatus.BAD_GATEWAY,
+                    "넥슨 이미지 서버가 이미지 요청을 거부했습니다.");
+            case 404 -> new ApiException(org.springframework.http.HttpStatus.NOT_FOUND,
+                    "해당 선수 이미지를 찾을 수 없습니다.");
+            case 429 -> new ApiException(org.springframework.http.HttpStatus.TOO_MANY_REQUESTS,
+                    "넥슨 이미지 서버 호출 한도를 초과했습니다. 잠시 후 다시 시도해 주세요.");
+            default -> new ApiException(org.springframework.http.HttpStatus.BAD_GATEWAY,
+                    "넥슨 이미지 서버에서 응답을 받지 못했습니다.");
+        };
+    }
 }
+

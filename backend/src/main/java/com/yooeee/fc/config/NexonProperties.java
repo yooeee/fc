@@ -8,6 +8,7 @@ public class NexonProperties {
     private String baseUrl = "https://open.api.nexon.com";
     private String apiKey = "";
     private String imageBaseUrl = "https://fco.dn.nexoncdn.co.kr";
+    private String imageReferer = "https://fconline.nexon.com/";
     private long metadataCacheSeconds = 3600;
     private long requestIntervalMillis = 400;
 
@@ -35,6 +36,14 @@ public class NexonProperties {
         this.imageBaseUrl = imageBaseUrl;
     }
 
+    public String getImageReferer() {
+        return imageReferer;
+    }
+
+    public void setImageReferer(String imageReferer) {
+        this.imageReferer = imageReferer;
+    }
+
     public long getMetadataCacheSeconds() {
         return metadataCacheSeconds;
     }
@@ -51,3 +60,4 @@ public class NexonProperties {
         this.requestIntervalMillis = requestIntervalMillis;
     }
 }
+
