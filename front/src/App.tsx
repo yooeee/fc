@@ -290,7 +290,7 @@ function HomeSavedOwners() {
 
   return (
     <section className="page-shell saved-section">
-      <div className="saved-section-heading"><div><span className="eyebrow">QUICK ACCESS</span><h2>다시 보고 싶은 구단주</h2></div><span>이 브라우저에만 저장됩니다.</span></div>
+      <div className="saved-section-heading"><div><span className="eyebrow">최근 기록</span><h2>다시 보고 싶은 구단주</h2></div><span>이 브라우저에만 저장됩니다.</span></div>
       <div className="saved-columns">
         {favoriteOwners.length > 0 && <div className="saved-column"><div className="saved-column-title"><strong>즐겨찾기</strong><span>★</span></div>{favoriteOwners.slice(0, 4).map((owner) => ownerCard(owner, true))}</div>}
         {recentOwners.length > 0 && <div className="saved-column"><div className="saved-column-title"><strong>최근 검색</strong><span>최근 6개</span></div>{recentOwners.slice(0, 4).map((owner) => ownerCard(owner))}</div>}
@@ -314,7 +314,7 @@ function HomePage() {
           </div>
           <div className="hero-panel" aria-label="FC 스캔 이용 흐름">
             <div className="panel-header"><span>FC SCAN</span><span className="panel-status">최근 기록</span></div>
-            <div className="panel-main-copy"><span>전적 · 경기 · 선수</span><strong>전적부터 슈팅까지<br />한눈에 확인하세요.</strong></div>
+            <div className="panel-main-copy"><span>전적 · 경기 · 선수</span><strong>전적부터 슈팅까지<br />확인하세요.</strong></div>
             <div className="hero-path-list">
               <div><b>01</b><span>구단주 검색</span><i>기본 정보와 등급</i></div>
               <div><b>02</b><span>경기 흐름 확인</span><i>최근 매치 지표</i></div>
@@ -329,7 +329,7 @@ function HomePage() {
 
       <section className="page-shell intro-section">
         <div className="intro-label"><span className="eyebrow">FC SCAN</span><span className="intro-line" /></div>
-        <div className="intro-copy"><h2>경기 흐름을<br /><span>한눈에 확인하세요.</span></h2><p>구단주 전적부터 경기 상세 슈팅 위치, 선수별 랭커 평균까지 플레이에 필요한 기록을 한곳에서 확인할 수 있습니다.</p></div>
+        <div className="intro-copy"><h2>경기 흐름을<br /><span>확인하세요.</span></h2><p>구단주 전적, 경기 상세, 선수별 랭커 기록을 확인합니다.</p></div>
       </section>
 
       <section className="page-shell feature-grid">
@@ -528,12 +528,12 @@ function PlayerPage() {
         <div>
            <span className="eyebrow">구단주 기록</span>
           <h1>{nickname}<span> 님의 기록</span></h1>
-          <p>구단주 정보와 최근 경기를 한 화면에 정리했습니다. 매치 종류를 바꾸면 해당 모드의 기록을 다시 확인할 수 있습니다.</p>
+          <p>구단주 정보와 최근 경기 기록입니다.</p>
         </div>
         <div className="player-actions"><button className={`save-button ${favorite ? 'is-saved' : ''}`} type="button" onClick={toggleFavorite}>{favorite ? '★ 즐겨찾기 저장됨' : '☆ 즐겨찾기'}</button><Link className="outline-button" to="/">새로 검색 ↗</Link></div>
       </section>
       <section className="page-shell stats-grid">
-        <StatCard label="구단주 레벨" value={level} detail="OWNER LEVEL" accent />
+        <StatCard label="구단주 레벨" value={level} detail="레벨" accent />
         <StatCard label="역대 최고 등급" value={divisionName} detail={divisionDate} />
         <StatCard label={recentSummary.total ? `최근 ${recentSummary.total}경기 승률` : '최근 경기 승률'} value={`${formatMetric(recentSummary.winRate, 0)}%`} detail={`${recentSummary.wins}승 ${recentSummary.draws}무 ${recentSummary.losses}패`} />
         <StatCard label="평균 득점" value={formatMetric(recentSummary.averageGoalsFor, 1)} detail={`평균 실점 ${formatMetric(recentSummary.averageGoalsAgainst, 1)}`} accent />
@@ -652,7 +652,7 @@ function TrendChart({ matches, ouid }: { matches: MatchDetail[]; ouid: string })
 
   return (
     <section className="trend-chart-card">
-      <div className="analysis-card-heading"><div><span className="eyebrow">MATCH TREND</span><h3>최근 경기 추이</h3></div><select value={metric} onChange={(event) => setMetric(event.target.value as TrendMetric)} aria-label="추이 그래프 항목"><option value="goalsFor">득점</option><option value="goalsAgainst">실점</option><option value="shots">슈팅</option><option value="effectiveShots">유효슈팅</option><option value="possession">점유율</option></select></div>
+      <div className="analysis-card-heading"><div><span className="eyebrow">경기 추이</span><h3>최근 경기 추이</h3></div><select value={metric} onChange={(event) => setMetric(event.target.value as TrendMetric)} aria-label="추이 그래프 항목"><option value="goalsFor">득점</option><option value="goalsAgainst">실점</option><option value="shots">슈팅</option><option value="effectiveShots">유효슈팅</option><option value="possession">점유율</option></select></div>
       {!values.length && <div className="detail-empty">표시할 경기 기록이 없습니다.</div>}
       {values.length > 0 && <div className="trend-chart-wrap"><div className="trend-chart-value"><strong>{formatMetric(values[values.length - 1], 1)}{metric === 'possession' ? '%' : ''}</strong><span>가장 최근 경기</span></div><svg className="trend-chart" viewBox={`0 0 ${chartWidth} ${chartHeight}`} role="img" aria-label={`최근 경기 ${trendMetricLabels[metric]} 추이 그래프`}><line x1={chartPadding.left} x2={chartWidth - chartPadding.right} y1={chartPadding.top + innerHeight} y2={chartPadding.top + innerHeight} className="trend-axis" /><line x1={chartPadding.left} x2={chartWidth - chartPadding.right} y1={chartPadding.top + innerHeight / 2} y2={chartPadding.top + innerHeight / 2} className="trend-grid-line" />{area && <polygon points={area} className="trend-area" />}<polyline points={polyline} className="trend-line" fill="none" />{points.map((point, index) => <circle key={`${point.x}-${index}`} cx={point.x} cy={point.y} r="4" className="trend-point"><title>{`${index + 1}경기 · ${formatMetric(point.value, 1)}${metric === 'possession' ? '%' : ''}`}</title></circle>)}</svg><div className="trend-axis-labels"><span>이전 경기</span><span>최근 경기</span></div></div>}
     </section>
@@ -665,7 +665,7 @@ function PlayerGoalRanking({ ranking }: { ranking: PlayerShotSummary[] }) {
   const mostEffective = [...ranking].sort((left, right) => right.effectiveShots - left.effectiveShots)[0]
   return (
     <section className="player-goal-ranking">
-      <div className="analysis-card-heading"><div><span className="eyebrow">SCORING RANKING</span><h3>선수별 득점 순위</h3></div><span>{ranking.length ? `${ranking.length}명` : '—'}</span></div>
+      <div className="analysis-card-heading"><div><span className="eyebrow">득점 순위</span><h3>선수별 득점 순위</h3></div><span>{ranking.length ? `${ranking.length}명` : '—'}</span></div>
       {!ranking.length && <div className="detail-empty">슈팅 선수 정보가 있는 경기부터 순위가 표시됩니다.</div>}
       {ranking.length > 0 && <><div className="player-goal-highlights"><div><span>최다 득점</span><strong>{topScorer?.playerName ?? '-'}</strong><b>{topScorer?.goals ?? 0}골</b></div><div><span>최다 슈팅</span><strong>{mostShots?.playerName ?? '-'}</strong><b>{mostShots?.shots ?? 0}회</b></div><div><span>최다 유효</span><strong>{mostEffective?.playerName ?? '-'}</strong><b>{mostEffective?.effectiveShots ?? 0}회</b></div></div><div className="player-goal-list">{ranking.slice(0, 8).map((player, index) => <div className="player-goal-row" key={player.playerId}><span className="player-goal-rank">{String(index + 1).padStart(2, '0')}</span><img src={api.getPlayerActionImageUrl(player.playerId)} alt={`${player.playerName} 액션샷`} loading="lazy" onError={(event) => handlePlayerActionImageError(event, player.playerId)} /><div className="player-goal-name"><strong>{player.playerName}</strong><small>{player.shots}슈팅 · 유효 {player.effectiveShots} · 전환율 {formatMetric(player.conversion, 1)}%</small></div><b>{player.goals}<small>골</small></b></div>)}</div></>}
     </section>
@@ -761,7 +761,7 @@ function PlayerSearchPage() {
     <main className="utility-page player-search-page">
       <section className="page-shell content-header"><span className="eyebrow">선수 검색</span><h1>찾고 싶은 선수를<br /><em>이름으로 검색하세요.</em></h1><p>선수 이름으로 검색하고 시즌별 카드를 확인합니다.</p><div className="player-search-controls"><form className="search-box player-search-box" onSubmit={submit}><span className="search-box-icon" aria-hidden="true">⌕</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="예: 호나우두, 음바페, 손흥민" aria-label="선수 이름 검색" /><button type="submit">선수 검색 <span aria-hidden="true">↗</span></button></form><label className="select-wrap">시즌 필터<select value={selectedSeason} onChange={(event) => setSelectedSeason(event.target.value)}><option value="all">전체 시즌</option>{seasons.map((season, index) => { const id = asNumber(season.seasonId, -1); return id >= 0 ? <option key={`${id}-${index}`} value={id}>{asString(season.className, `시즌 ${id}`)}</option> : null })}</select></label></div></section>
       <section className="page-shell player-results-section">
-        <div className="results-section-heading"><div><span className="eyebrow">SEARCH RESULTS</span><h2>{searched ? `'${submittedQuery}' 검색 결과` : '선수 카드를 찾아보세요'}</h2></div>{searched && <span>{results.length}개 결과</span>}</div>
+        <div className="results-section-heading"><div><span className="eyebrow">검색 결과</span><h2>{searched ? `'${submittedQuery}' 검색 결과` : '선수 카드를 찾아보세요'}</h2></div>{searched && <span>{results.length}개 결과</span>}</div>
         {loading && <StatusMessage type="loading" message="선수 카드를 찾는 중입니다." />}
         {!loading && error && <StatusMessage type="error" message={error} />}
         {!loading && !error && searched && !results.length && <StatusMessage type="empty" message="검색 결과가 없습니다. 선수 이름을 조금 다르게 입력해 보세요." />}
@@ -820,7 +820,7 @@ function TradePage() {
 
   return (
     <main className="utility-page trade-page">
-      <section className="page-shell content-header"><span className="eyebrow">TRADE HISTORY</span><h1>거래 기록을<br /><em>확인하세요.</em></h1><p>넥슨 API 키 소유자의 구매·판매 기록을 확인하는 화면입니다. 거래 API가 허용된 키에서만 사용할 수 있습니다.</p></section>
+      <section className="page-shell content-header"><span className="eyebrow">거래 기록</span><h1>거래 기록을<br /><em>확인하세요.</em></h1><p>구매·판매 기록을 확인합니다.</p></section>
       <section className="page-shell trade-result-section"><div className="trade-toolbar"><div className="trade-tabs" role="tablist" aria-label="거래 유형"><button type="button" className={tradeType === 'buy' ? 'is-active' : ''} onClick={() => setTradeType('buy')}>구매</button><button type="button" className={tradeType === 'sell' ? 'is-active' : ''} onClick={() => setTradeType('sell')}>판매</button></div><span>최근 20건</span></div>{loading && <StatusMessage type="loading" message="거래 기록을 불러오는 중입니다." />}{!loading && error && <StatusMessage type="error" message={error} />}{!loading && !error && !rows.length && <StatusMessage type="empty" message="표시할 거래 기록이 없습니다." />}{!loading && !error && rows.length > 0 && <div className="trade-list">{rows.map((row, index) => { const playerId = asString(getTradeValue(row, ['spid', 'spId', 'playerId'])); const playerName = playerNames[playerId] ?? '선수 정보 없음'; const date = getTradeValue(row, ['tradeDate', 'date', 'createDate']); const price = Number(getTradeValue(row, ['price', 'tradePrice', 'value', 'money'])); return <article className="trade-row" key={`${playerId}-${String(date)}-${index}`}><div className="trade-player-image">{playerId && <img src={api.getPlayerActionImageUrl(playerId)} alt={`${playerName} 액션샷`} loading="lazy" onError={(event) => handlePlayerActionImageError(event, playerId)} />}<span>FC</span></div><div className="trade-player-name"><strong>{playerName}</strong><small>{date ? formatDate(date) : '거래 일시 정보 없음'}</small></div><span className={`trade-kind ${tradeType === 'buy' ? 'is-buy' : 'is-sell'}`}>{tradeType === 'buy' ? '구매' : '판매'}</span><strong className="trade-price">{Number.isFinite(price) ? `${formatNumber(price)} BP` : '가격 정보 없음'}</strong></article>})}</div>}</section>
     </main>
   )
@@ -1101,7 +1101,7 @@ function ShootingMap({ shots, recent = false }: { shots: ShotPoint[]; recent?: b
 
   return (
     <div className="shooting-map-card">
-      <div className="detail-block-heading"><div><span className="eyebrow">{recent ? 'RECENT SHOT MAP' : 'SHOT MAP'}</span><h2>{recent ? '최근 슈팅 위치' : '슈팅 위치'}</h2></div><span>{recent && filter !== 'all' ? `${visibleShots.length} / ${shots.length}회` : `${shots.length}회`}</span></div>
+      <div className="detail-block-heading"><div><span className="eyebrow">{recent ? '최근 슈팅 위치' : '슈팅 위치'}</span><h2>{recent ? '최근 슈팅 위치' : '슈팅 위치'}</h2></div><span>{recent && filter !== 'all' ? `${visibleShots.length} / ${shots.length}회` : `${shots.length}회`}</span></div>
       {recent && <div className="shot-filter-group" role="group" aria-label="슈팅 결과 필터">{([['all', '전체'], ['goal', '골'], ['onTarget', '유효'], ['offTarget', '일반']] as Array<[ShotFilter, string]>).map(([value, label]) => <button type="button" key={value} className={`shot-filter ${filter === value ? 'is-active' : ''}`} onClick={() => setFilter(value)}>{label}</button>)}</div>}
       {!visibleShots.length && <div className="detail-empty">{shots.length ? '선택한 결과의 슈팅 위치가 없습니다.' : '이 경기에는 슈팅 위치 데이터가 없습니다.'}</div>}
       {visibleShots.length > 0 && <>
@@ -1128,10 +1128,10 @@ function MatchTimeline({ shots }: { shots: ShotPoint[] }) {
 
   return (
     <section className="timeline-card">
-      <div className="detail-block-heading"><div><span className="eyebrow">MATCH TIMELINE</span><h2>경기 흐름</h2></div><span>{hasExtraTime ? "0' — 120'" : "0' — 90'"}</span></div>
+      <div className="detail-block-heading"><div><span className="eyebrow">경기 흐름</span><h2>경기 흐름</h2></div><span>{hasExtraTime ? "0' — 120'" : "0' — 90'"}</span></div>
       {!timelineShots.length && !penaltyShots.length && <div className="detail-empty">표시할 슈팅 타임라인이 없습니다.</div>}
       {timelineShots.length > 0 && <><div className="timeline-track">{timelineMarks.map((mark, index) => <span className="timeline-label" key={mark.label} style={{ left: `${mark.position}%`, transform: index === 0 ? 'translateX(0)' : index === timelineMarks.length - 1 ? 'translateX(-100%)' : 'translateX(-50%)' }}>{mark.label}</span>)}<div className="timeline-line" />{timelineShots.map((shot) => <button type="button" key={shot.id} className={`timeline-marker ${getShotResultClass(shot.result)} ${shot.team === 'opponent' ? 'is-opponent' : ''}`} style={{ left: `${Math.min((shot.timeSeconds ?? 0) / timelineEndSeconds, 1) * 100}%` }} title={`${formatShootTime(shot.goalTime)} ${getShotResultLabel(shot.result)}`} aria-label={`${formatShootTime(shot.goalTime)} ${getShotResultLabel(shot.result)}`} />)}</div><div className="timeline-events">{timelineShots.map((shot) => <div className="timeline-event" key={shot.id}><span className={`timeline-event-dot ${getShotResultClass(shot.result)} ${shot.team === 'opponent' ? 'is-opponent' : ''}`} /><strong>{formatShootTime(shot.goalTime)}</strong><span>{shot.playerName}</span><small>{getShotResultLabel(shot.result)}</small></div>)}</div></>}
-      {penaltyShots.length > 0 && <div className="penalty-shootout"><div className="penalty-heading"><div><span className="eyebrow">PENALTY SHOOTOUT</span><h3>승부차기</h3></div><span>본 경기 타임라인과 별도 집계</span></div>{penaltyRows.filter((row) => row.attempts.length > 0).map((row) => { const goals = row.attempts.filter((shot) => shot.result === 3).length; return <div className="penalty-row" key={row.team}><strong>{row.label}</strong><div className="penalty-attempts">{row.attempts.map((shot, index) => <span className={`penalty-attempt ${shot.result === 3 ? 'is-goal' : 'is-miss'}`} key={shot.id} title={`${index + 1}번째 킥 · ${shot.result === 3 ? '성공' : '실패'}`}>{shot.result === 3 ? 'O' : 'X'}</span>)}</div><b className="penalty-score">{goals} / {row.attempts.length}</b></div>})}</div>}
+      {penaltyShots.length > 0 && <div className="penalty-shootout"><div className="penalty-heading"><div><span className="eyebrow">승부차기</span><h3>승부차기</h3></div><span>별도 집계</span></div>{penaltyRows.filter((row) => row.attempts.length > 0).map((row) => { const goals = row.attempts.filter((shot) => shot.result === 3).length; return <div className="penalty-row" key={row.team}><strong>{row.label}</strong><div className="penalty-attempts">{row.attempts.map((shot, index) => <span className={`penalty-attempt ${shot.result === 3 ? 'is-goal' : 'is-miss'}`} key={shot.id} title={`${index + 1}번째 킥 · ${shot.result === 3 ? '성공' : '실패'}`}>{shot.result === 3 ? 'O' : 'X'}</span>)}</div><b className="penalty-score">{goals} / {row.attempts.length}</b></div>})}</div>}
     </section>
   )
 }
@@ -1211,13 +1211,11 @@ function MatchDetailPage() {
     <main className="match-detail-page">
       <div className="page-shell breadcrumb"><Link to={requestedOuid ? `/player/${encodeURIComponent(requestedOuid)}` : '/'}>전적 검색</Link><span>/</span><strong>경기 상세 분석</strong></div>
       <section className="page-shell match-result-hero">
-        <div className="match-result-kicker"><span className={`large-result ${getMatchResultClass(myResult)}`}>{myResult}</span><div><span className="eyebrow">MATCH DETAIL / {matchType ? getMatchTypeName(matchType) : '경기 기록'}</span><p>{formatDate(match.matchDate)} · {formatRelativeDate(match.matchDate)}</p></div></div>
+        <div className="match-result-kicker"><span className={`large-result ${getMatchResultClass(myResult)}`}>{myResult}</span><div><span className="eyebrow">경기 상세 · {matchType ? getMatchTypeName(matchType) : '경기 기록'}</span><p>{formatDate(match.matchDate)} · {formatRelativeDate(match.matchDate)}</p></div></div>
         <div className="match-score-hero"><div><strong>{asString(mine?.nickname, '내 구단')}</strong><small>{myDivision ? `경기 당시 ${myDivision}` : '경기 당시 등급 정보 없음'}</small></div><b>{getGoals(mine) === null ? '-' : getGoals(mine)}<i>:</i>{getGoals(opponent) === null ? '-' : getGoals(opponent)}</b><div className="score-opponent"><strong>{asString(opponent?.nickname, '상대 구단')}</strong><small>{opponent && divisionNames.get(String(opponent.division)) ? `경기 당시 ${divisionNames.get(String(opponent.division))}` : '경기 당시 등급 정보 없음'}</small></div></div>
-        <div className="match-hero-note">이 경기에서 나온 주요 기록을 정리했습니다.</div>
       </section>
-      <section className="page-shell comparison-section"><div className="detail-block-heading"><div><span className="eyebrow">MATCH STATS</span><h2>경기 데이터 비교</h2></div><span>내 기록 기준</span></div><div className="comparison-table"><div className="comparison-row comparison-head"><span>{asString(mine?.nickname, '내 구단')}</span><strong>경기 항목</strong><span>{asString(opponent?.nickname, '상대 구단')}</span></div>{comparisonRows.map((row) => <div className="comparison-row" key={row.label}><span>{row.mine === null ? '-' : `${formatMetric(row.mine, 1)}${row.suffix}`}</span><strong>{row.label}</strong><span>{row.opponent === null ? '-' : `${formatMetric(row.opponent, 1)}${row.suffix}`}</span></div>)}</div></section>
+      <section className="page-shell comparison-section"><div className="detail-block-heading"><div><span className="eyebrow">경기 기록</span><h2>경기 데이터 비교</h2></div><span>내 기록 기준</span></div><div className="comparison-table"><div className="comparison-row comparison-head"><span>{asString(mine?.nickname, '내 구단')}</span><strong>경기 항목</strong><span>{asString(opponent?.nickname, '상대 구단')}</span></div>{comparisonRows.map((row) => <div className="comparison-row" key={row.label}><span>{row.mine === null ? '-' : `${formatMetric(row.mine, 1)}${row.suffix}`}</span><strong>{row.label}</strong><span>{row.opponent === null ? '-' : `${formatMetric(row.opponent, 1)}${row.suffix}`}</span></div>)}</div></section>
       <section className="page-shell visual-analysis-grid"><ShootingMap shots={shots} /><MatchTimeline shots={shots} /></section>
-      <section className="page-shell detail-footnote"><span>기록 안내</span><p>슈팅 위치와 시간은 경기 기록을 기준으로 표시됩니다. 상대 구단주 정보가 일부 누락된 경기는 확인 가능한 기록만 제공합니다.</p></section>
     </main>
   )
 }
@@ -1268,14 +1266,14 @@ function RankerInsights({ rows, selected, positions, seasons }: { rows: RankerSt
 
       <div className="ranker-highlight-grid">
         <article className="ranker-highlight ranker-highlight-main">
-          <div className="highlight-topline"><span>GOAL LEADER</span><span>득점 지표</span></div>
+          <div className="highlight-topline"><span>최다 득점</span><span>득점 지표</span></div>
           <strong>{goalLeader ? rowName(goalLeader) : '결과 없음'}</strong>
           <p>선택한 조건에서 경기당 평균 득점이 가장 높은 선수입니다.</p>
           <div className="highlight-value"><b>{formatMetric(goalLeader ? getRankerValue(goalLeader, 'goal') : null)}</b><span>골 / 경기</span></div>
           <div className="metric-bar"><i style={{ width: `${maxGoal > 0 && goalLeader ? ((getRankerValue(goalLeader, 'goal') ?? 0) / maxGoal) * 100 : 0}%` }} /></div>
         </article>
         <article className="ranker-highlight">
-          <div className="highlight-topline"><span>MOST USED SAMPLE</span><span>표본이 큰 선수</span></div>
+          <div className="highlight-topline"><span>경기 표본</span><span>표본이 큰 선수</span></div>
           <strong>{usageLeader ? rowName(usageLeader) : '결과 없음'}</strong>
           <p>해당 포지션으로 가장 많은 경기에 참여한 선수입니다.</p>
           <div className="highlight-value"><b>{formatMetric(usageLeader ? getRankerValue(usageLeader, 'matchCount') : null, 0)}</b><span>경기</span></div>
@@ -1310,7 +1308,6 @@ function RankerInsights({ rows, selected, positions, seasons }: { rows: RankerSt
             })}</tbody>
           </table>
         </div>
-          <p className="table-note">※ 상위 랭커 경기 평균값이며, 개인 전적과는 다를 수 있습니다.</p>
       </section>
     </div>
   )
@@ -1460,7 +1457,7 @@ function RankersPage() {
           <div className="picked-heading"><span>선택한 선수</span><small>{selected.length ? '포지션은 선수별로 바꿀 수 있어요.' : '아직 선택한 선수가 없습니다.'}</small></div>
           <div className="picked-list">
             {selected.map((player, index) => <div className="picked-player" key={player.id}><span className="picked-number">{String(index + 1).padStart(2, '0')}</span><span className="picked-name"><strong>{player.name}</strong><small>랭커 통계 비교 대상</small></span><select value={player.position} onChange={(event) => updatePlayerPosition(player.id, Number(event.target.value))} aria-label={`${player.name} 포지션`}>{positions.map((item) => <option key={getPositionId(item)} value={getPositionId(item)}>{getPositionName(item)}</option>)}</select><button type="button" className="remove-player" onClick={() => removePlayer(player.id)} aria-label={`${player.name} 제거`}>×</button></div>)}
-            {!selected.length && <div className="picked-empty"><span>＋</span><p>위 검색창에서 선수를 추가하면<br />이곳에서 비교 목록을 확인할 수 있습니다.</p></div>}
+            {!selected.length && <div className="picked-empty"><span>＋</span><p>검색 결과에서 선수를 추가하세요.</p></div>}
           </div>
 
           <button className="primary-button" type="submit" disabled={loading || metaLoading}>{loading ? '분석 중…' : '랭커 비교 시작하기 ↗'}</button>
@@ -1469,7 +1466,7 @@ function RankersPage() {
 
         <div className="ranker-result-area">
           {error && <StatusMessage type="error" message={error} />}
-          {loading && <div className="ranker-loading"><span className="loader" /><strong>랭커 비교 결과를 정리하는 중입니다.</strong><p>선택한 선수의 포지션별 기록을 비교하고 있어요.</p></div>}
+          {loading && <div className="ranker-loading"><span className="loader" /><strong>랭커 기록을 불러오는 중입니다.</strong></div>}
           {!loading && !error && !result && <div className="ranker-welcome"><span className="welcome-mark">↗</span><span className="eyebrow">비교 결과</span><h2>선수를 선택하면<br /><em>비교 결과가 나타납니다.</em></h2><div className="welcome-steps"><div><b>1</b><span>선수 검색</span></div><div><b>2</b><span>포지션 지정</span></div><div><b>3</b><span>결과 비교</span></div></div></div>}
           {!loading && !error && result && <RankerInsights rows={result} selected={selected} positions={positions} seasons={seasons} />}
         </div>
@@ -1508,7 +1505,7 @@ function MetadataPage() {
       ])
       setData({ matchtypes: asArray(matchtypes), divisions: asArray(divisions), seasons: asArray(seasons), positions: asArray(positions) })
     } catch (reason: unknown) {
-      setError(reason instanceof Error ? reason.message : '게임 기준표를 불러오지 못했습니다.')
+      setError(reason instanceof Error ? reason.message : '게임 정보를 불러오지 못했습니다.')
     } finally {
       setLoading(false)
     }
@@ -1534,7 +1531,7 @@ function MetadataPage() {
       </section>
       <section className="page-shell metadata-table-section">
         <div className="metadata-toolbar"><SectionTitle eyebrow={activeDefinition?.label} title={activeDefinition?.label ?? '게임 정보'} description="이름 또는 번호로 검색하세요." /><label className="metadata-search"><span aria-hidden="true">⌕</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="이름 또는 번호 검색" aria-label="게임 정보 검색" /></label></div>
-        {loading && <StatusMessage type="loading" message="게임 기준표를 불러오는 중입니다." />}
+        {loading && <StatusMessage type="loading" message="게임 정보를 불러오는 중입니다." />}
         {!loading && error && <StatusMessage type="error" message={error} onRetry={() => void load()} />}
         {!loading && !error && !visibleItems.length && <StatusMessage type="empty" message="검색 조건에 맞는 항목이 없습니다." />}
         {!loading && !error && visibleItems.length > 0 && activeKey === 'seasons' && <div className="season-grid">{visibleItems.map((item, index) => { const season = item as SeasonMeta; return <article className="season-card" key={`${metadataCode(activeKey, item)}-${index}`}><div className="season-image">{season.seasonImg ? <img src={season.seasonImg} alt="" loading="lazy" /> : <span>FC</span>}</div><div><strong>{metadataLabel(activeKey, item)}</strong></div></article> })}</div>}
