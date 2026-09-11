@@ -13,7 +13,7 @@ mvn spring-boot:run
 
 The API starts on `http://localhost:8080` by default. Set `PORT` to use a different port.
 
-The API key is intentionally read from an environment variable and is not committed to GitHub.
+The API key is not committed to GitHub. For EC2, an external `application.properties` file can override the packaged defaults.
 
 ## Main endpoints
 
@@ -31,11 +31,21 @@ The API key is intentionally read from an environment variable and is not commit
 
 ## EC2 실행
 
-JAR 파일과 같은 서버에서 환경변수를 설정한 뒤 실행합니다.
+`deploy/config/application.properties.example`를 `/etc/fc/application.properties`로 복사하고 API 키를 입력합니다.
 
 ```bash
-export NEXON_API_KEY='실제_API_KEY'
-java -jar fc-backend.jar
+sudo mkdir -p /etc/fc
+sudo cp deploy/config/application.properties.example /etc/fc/application.properties
+sudo nano /etc/fc/application.properties
+sudo chmod 600 /etc/fc/application.properties
 ```
 
-운영용 systemd 예시는 `deploy/systemd/fc-backend.service`와 `fc-backend.env.example`를 참고하세요. API 키가 없으면 `/api/health`는 정상이어도 전적 API는 오류를 반환합니다.
+그 다음 `deploy/systemd/fc-backend.service`를 systemd에 등록합니다. 서비스는 `/etc/fc/application.properties`를 외부 설정으로 읽습니다.
+
+```bash
+sudo cp deploy/systemd/fc-backend.service /etc/systemd/system/fc-backend.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now fc-backend
+```
+
+API 키가 없으면 `/api/health`는 정상이어도 전적 API는 오류를 반환합니다.

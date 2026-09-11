@@ -1,0 +1,7 @@
+# 이 파일을 /etc/fc/application.properties로 복사하고 실제 API 키를 입력하세요.
+server.port=8080
+nexon.api.api-key=replace-with-your-nexon-api-key
+
+# Nginx와 같은 도메인으로 서비스하면 localhost 그대로 사용합니다.
+app.cors.allowed-origins=http://localhost
+app.trade-enabled=false
