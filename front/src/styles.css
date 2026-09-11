@@ -636,6 +636,7 @@ button { cursor: pointer; }
   .ranker-result-area { min-height: 0; }
   .ranker-welcome, .ranker-loading { min-height: 410px; }
   .visual-analysis-grid { grid-template-columns: 1fr; }
+  .ranker-summary-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .recent-analysis-grid { grid-template-columns: 1fr; }
   .owner-compare-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .owner-compare-options .primary-button { grid-column: 1 / -1; }

@@ -967,6 +967,7 @@ function OwnerComparePage() {
       const leftOuid = asString(leftResult.ouid)
       const rightOuid = asString(rightResult.ouid)
       if (!leftOuid || !rightOuid) throw new Error('닉네임에 해당하는 구단주를 찾지 못했습니다.')
+      if (leftOuid === rightOuid) throw new Error('서로 다른 구단주를 입력해 주세요.')
       setOwners({ left: { nickname: left, ouid: leftOuid }, right: { nickname: right, ouid: rightOuid } })
     } catch (reason: unknown) {
       setLoading(false)
@@ -1062,7 +1063,7 @@ function ShootingMap({ shots, recent = false }: { shots: ShotPoint[]; recent?: b
 function MatchTimeline({ shots }: { shots: ShotPoint[] }) {
   const penaltyShots = shots.filter((shot) => isPenaltyShootTime(shot.goalTime))
   const timelineShots = shots.filter((shot) => !isPenaltyShootTime(shot.goalTime))
-  const hasExtraTime = shots.some((shot) => isExtraTime(shot.goalTime) || (shot.timeSeconds ?? 0) > 90 * 60)
+  const hasExtraTime = timelineShots.some((shot) => isExtraTime(shot.goalTime) || (shot.timeSeconds ?? 0) > 90 * 60)
   const timelineEndSeconds = hasExtraTime ? 120 * 60 : 90 * 60
   const timelineMarks = hasExtraTime
     ? [{ label: "0'", position: 0 }, { label: "45'", position: 37.5 }, { label: "90'", position: 75 }, { label: "105'", position: 87.5 }, { label: "120'", position: 100 }]
