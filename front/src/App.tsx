@@ -40,10 +40,10 @@ const fallbackPositions: PositionMeta[] = [
 type MetadataKey = 'matchtypes' | 'divisions' | 'seasons' | 'positions'
 
 const metadataDefinitions: Array<{ key: MetadataKey; label: string; description: string }> = [
-  { key: 'matchtypes', label: '매치 종류', description: '전적과 랭커 분석에서 사용하는 경기 분류' },
-  { key: 'divisions', label: '등급', description: '공식경기 등급별 식별자와 이름' },
-  { key: 'seasons', label: '선수 시즌', description: '선수 카드 클래스와 시즌 이미지' },
-  { key: 'positions', label: '포지션', description: '랭커 분석에 사용할 선수 포지션' },
+  { key: 'matchtypes', label: '매치 종류', description: '전적과 랭커 분석에서 선택할 수 있는 경기 종류' },
+  { key: 'divisions', label: '등급', description: '공식경기 등급별 이름' },
+  { key: 'seasons', label: '선수 시즌', description: '선수 카드에 표시되는 시즌과 이미지' },
+  { key: 'positions', label: '포지션', description: '랭커 분석에서 선택할 수 있는 포지션' },
 ]
 
 function getMatchTypeId(item: MatchType): number {
@@ -209,21 +209,21 @@ function HomePage() {
         <div className="hero-grid" aria-hidden="true" />
         <div className="hero-content page-shell">
           <div className="hero-copy">
-            <span className="hero-kicker"><span className="pulse-dot" /> FC ONLINE DATA SERVICE</span>
+            <span className="hero-kicker"><span className="pulse-dot" /> FC ONLINE RECORD SERVICE</span>
             <h1>내 기록을 읽고,<br /><em>다음 경기</em>를 준비하다.</h1>
-            <p>구단주명 하나로 레벨·등급·최근 경기 흐름을 확인하고,<br className="desktop-only" /> 랭커들이 쓰는 선수까지 한 화면에서 비교해 보세요.</p>
+            <p>구단주명 하나로 레벨·등급·최근 경기 흐름을 확인하고,<br className="desktop-only" /> 선수와 랭커 지표까지 한 화면에서 비교해 보세요.</p>
             <SearchBox large />
             <div className="hero-footnote"><span>↳</span> 닉네임은 FC 온라인 구단주명과 정확히 일치해야 합니다.</div>
           </div>
           <div className="hero-panel" aria-label="FC 스캔 이용 흐름">
-            <div className="panel-header"><span>FC//SCAN</span><span className="panel-status">NEXON OPEN API</span></div>
-            <div className="panel-main-copy"><span>SEARCH / ANALYZE / COMPARE</span><strong>복잡한 원본 데이터는<br />화면 뒤에 숨겼습니다.</strong></div>
+            <div className="panel-header"><span>FC//SCAN</span><span className="panel-status">LIVE RECORDS</span></div>
+            <div className="panel-main-copy"><span>RECORD / FORM / PLAYER</span><strong>전적부터 슈팅까지<br />한눈에 확인하세요.</strong></div>
             <div className="hero-path-list">
               <div><b>01</b><span>구단주 검색</span><i>기본 정보와 등급</i></div>
               <div><b>02</b><span>경기 흐름 확인</span><i>최근 매치 지표</i></div>
               <div><b>03</b><span>선수 비교</span><i>랭커 평균 스탯</i></div>
             </div>
-            <div className="panel-bottom"><span>한눈에 보는 FC 데이터</span><span>FC//SCAN</span></div>
+             <div className="panel-bottom"><span>한눈에 보는 FC 경기 기록</span><span>FC//SCAN</span></div>
           </div>
         </div>
       </section>
@@ -232,7 +232,7 @@ function HomePage() {
 
       <section className="page-shell intro-section">
         <div className="intro-label"><span className="eyebrow">START HERE</span><span className="intro-line" /></div>
-        <div className="intro-copy"><h2>필요한 정보만,<br /><span>보기 쉽게.</span></h2><p>FC//SCAN은 넥슨 Open API의 원본 응답을 그대로 노출하지 않습니다. 사용자가 실제로 판단할 수 있는 이름과 지표로 정리해 보여줍니다.</p></div>
+        <div className="intro-copy"><h2>경기 흐름을<br /><span>한눈에 확인하세요.</span></h2><p>구단주 전적부터 경기 상세 슈팅 위치, 선수별 랭커 평균까지 플레이에 필요한 기록을 한곳에서 확인할 수 있습니다.</p></div>
       </section>
 
       <section className="page-shell feature-grid">
@@ -248,8 +248,8 @@ function HomePage() {
       </section>
 
       <section className="page-shell api-strip">
-        <div><span className="eyebrow">POWERED BY</span><strong>NEXON OPEN API</strong></div>
-        <div className="strip-list"><span>ACCOUNT</span><span>MATCH</span><span>RANKER</span><span>METADATA</span></div>
+        <div><span className="eyebrow">WHAT YOU CAN SEE</span><strong>FC ONLINE 경기 분석</strong></div>
+        <div className="strip-list"><span>전적</span><span>경기 상세</span><span>선수 카드</span><span>랭커 비교</span></div>
       </section>
     </main>
   )
@@ -283,7 +283,7 @@ function LookupPage() {
 
   return (
     <main className="utility-page page-shell">
-      {error ? <StatusMessage type="error" message={error} onRetry={() => navigate(`/search?nickname=${encodeURIComponent(nickname)}`)} /> : <StatusMessage type="loading" message={`${nickname} 구단주 데이터를 불러오는 중입니다.`} />}
+      {error ? <StatusMessage type="error" message={error} onRetry={() => navigate(`/search?nickname=${encodeURIComponent(nickname)}`)} /> : <StatusMessage type="loading" message={`${nickname} 구단주 기록을 불러오는 중입니다.`} />}
       {error && <Link className="outline-button" to="/">처음으로 돌아가기</Link>}
     </main>
   )
@@ -349,7 +349,7 @@ function PlayerPage() {
       }
       setMatches(details)
       if (ids.length > 0 && details.length === 0) {
-        throw new Error('경기 상세 데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.')
+        throw new Error('경기 상세 기록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.')
       }
     } catch (reason: unknown) {
       if (requestVersion !== matchRequestVersion.current) return
@@ -390,14 +390,14 @@ function PlayerPage() {
       <div className="page-shell breadcrumb"><Link to="/">전적 검색</Link><span>/</span><strong>{nickname}</strong></div>
       <section className="page-shell player-heading">
         <div>
-          <span className="eyebrow">PLAYER PROFILE / {ouid.slice(0, 8)}…</span>
+           <span className="eyebrow">구단주 기록</span>
           <h1>{nickname}<span> 님의 기록</span></h1>
-          <p>기본 정보와 최근 매치를 한 화면에 정리했습니다. 매치 종류를 바꾸면 해당 모드의 기록을 다시 불러옵니다.</p>
+          <p>구단주 정보와 최근 경기를 한 화면에 정리했습니다. 매치 종류를 바꾸면 해당 모드의 기록을 다시 확인할 수 있습니다.</p>
         </div>
         <div className="player-actions"><button className={`save-button ${favorite ? 'is-saved' : ''}`} type="button" onClick={toggleFavorite}>{favorite ? '★ 즐겨찾기 저장됨' : '☆ 즐겨찾기'}</button><Link className="outline-button" to="/">새로 검색 ↗</Link></div>
       </section>
       <section className="page-shell stats-grid">
-        <StatCard label="구단주 레벨" value={level} detail="BASIC PROFILE" accent />
+        <StatCard label="구단주 레벨" value={level} detail="OWNER LEVEL" accent />
         <StatCard label="역대 최고 등급" value={divisionName} detail={divisionDate} />
         <StatCard label={recentSummary.total ? `최근 ${recentSummary.total}경기 승률` : '최근 경기 승률'} value={`${formatMetric(recentSummary.winRate, 0)}%`} detail={`${recentSummary.wins}승 ${recentSummary.draws}무 ${recentSummary.losses}패`} />
         <StatCard label="평균 득점" value={formatMetric(recentSummary.averageGoalsFor, 1)} detail={`평균 실점 ${formatMetric(recentSummary.averageGoalsAgainst, 1)}`} accent />
@@ -412,7 +412,7 @@ function PlayerPage() {
       </section>
       <section className="page-shell match-section">
         <div className="section-toolbar">
-          <SectionTitle eyebrow="RECENT MATCHES" title="최근 경기 기록" description="매치 상세 API를 바탕으로 최근 경기를 정리했습니다." />
+          <SectionTitle eyebrow="RECENT MATCHES" title="최근 경기 기록" description="최근 경기의 핵심 기록을 보기 쉽게 정리했습니다." />
           <label className="select-wrap">매치 종류<select value={selectedMatchType} onChange={(event) => setSelectedMatchType(Number(event.target.value))}>{matchTypes.map((item) => <option key={getMatchTypeId(item)} value={getMatchTypeId(item)}>{getMatchTypeName(item)}</option>)}</select></label>
         </div>
         {matchesLoading && <StatusMessage type="loading" message="매치 기록을 불러오는 중입니다." />}
@@ -477,7 +477,7 @@ function PlayerSearchPage() {
         {!loading && error && <StatusMessage type="error" message={error} />}
         {!loading && !error && searched && !results.length && <StatusMessage type="empty" message="검색 결과가 없습니다. 선수 이름을 조금 다르게 입력해 보세요." />}
         {!loading && !error && results.length > 0 && <div className="player-card-grid">{results.map((player) => <article className="player-card" key={player.id}><div className="player-card-image"><img src={api.getPlayerImageUrl(player.id)} alt="" loading="lazy" onError={(event) => { event.currentTarget.style.display = 'none'; event.currentTarget.parentElement?.classList.add('is-missing') }} /><span>{player.name.slice(0, 1)}</span></div><div className="player-card-body"><span className="player-season-label">{getSeasonLabel(player, seasons)}</span><h3>{player.name}</h3><p>포지션은 분석 화면에서 직접 지정</p><Link className="card-action" to={`/rankers?playerId=${player.id}&playerName=${encodeURIComponent(player.name)}`}>랭커 비교에 추가 <span>↗</span></Link></div></article>)}</div>}
-        {!searched && <div className="player-search-guide"><span className="guide-symbol">⌕</span><strong>선수 이름을 입력하면<br />시즌별 카드가 나타납니다.</strong><p>선수 데이터는 넥슨 Open API 메타데이터를 기준으로 검색합니다.</p></div>}
+        {!searched && <div className="player-search-guide"><span className="guide-symbol">⌕</span><strong>선수 이름을 입력하면<br />시즌별 카드가 나타납니다.</strong><p>선수 목록을 기준으로 시즌별 카드를 찾아드립니다.</p></div>}
       </section>
     </main>
   )
@@ -592,7 +592,7 @@ function MatchDetailPage() {
     return () => { active = false }
   }, [matchId])
 
-  if (loading) return <main className="utility-page page-shell"><StatusMessage type="loading" message="경기 상세 데이터를 불러오는 중입니다." /></main>
+  if (loading) return <main className="utility-page page-shell"><StatusMessage type="loading" message="경기 상세 기록을 불러오는 중입니다." /></main>
   if (error || !match) return <main className="utility-page page-shell"><StatusMessage type="error" message={error || '경기 상세를 찾지 못했습니다.'} /><Link className="outline-button" to="/">전적 검색으로 돌아가기</Link></main>
 
   const participants = getMatchParticipants(match)
@@ -621,11 +621,11 @@ function MatchDetailPage() {
       <section className="page-shell match-result-hero">
         <div className="match-result-kicker"><span className={`large-result ${getMatchResultClass(myResult)}`}>{myResult}</span><div><span className="eyebrow">MATCH DETAIL / {matchType ? getMatchTypeName(matchType) : '경기 기록'}</span><p>{formatDate(match.matchDate)} · {formatRelativeDate(match.matchDate)}</p></div></div>
         <div className="match-score-hero"><div><strong>{asString(mine?.nickname, '내 구단')}</strong><small>{myDivision ? `경기 당시 ${myDivision}` : '경기 당시 등급 정보 없음'}</small></div><b>{getGoals(mine) === null ? '-' : getGoals(mine)}<i>:</i>{getGoals(opponent) === null ? '-' : getGoals(opponent)}</b><div className="score-opponent"><strong>{asString(opponent?.nickname, '상대 구단')}</strong><small>{opponent && divisionNames.get(String(opponent.division)) ? `경기 당시 ${divisionNames.get(String(opponent.division))}` : '경기 당시 등급 정보 없음'}</small></div></div>
-        <div className="match-hero-note">넥슨 Open API에서 제공하는 해당 경기의 상세 기록입니다.</div>
+        <div className="match-hero-note">이 경기에서 나온 주요 기록을 정리했습니다.</div>
       </section>
       <section className="page-shell comparison-section"><div className="detail-block-heading"><div><span className="eyebrow">MATCH STATS</span><h2>경기 데이터 비교</h2></div><span>내 기록 기준</span></div><div className="comparison-table"><div className="comparison-row comparison-head"><span>{asString(mine?.nickname, '내 구단')}</span><strong>경기 항목</strong><span>{asString(opponent?.nickname, '상대 구단')}</span></div>{comparisonRows.map((row) => <div className="comparison-row" key={row.label}><span>{row.mine === null ? '-' : `${formatMetric(row.mine, 1)}${row.suffix}`}</span><strong>{row.label}</strong><span>{row.opponent === null ? '-' : `${formatMetric(row.opponent, 1)}${row.suffix}`}</span></div>)}</div></section>
       <section className="page-shell visual-analysis-grid"><ShootingMap shots={shots} /><MatchTimeline shots={shots} /></section>
-      <section className="page-shell detail-footnote"><span>DATA NOTE</span><p>슈팅 위치와 시간은 FC 온라인 공식 매치 상세 API의 `shootDetail` 값을 사용합니다. 상대 구단주 정보가 일부 누락된 경기는 표시 가능한 데이터만 제공합니다.</p></section>
+      <section className="page-shell detail-footnote"><span>기록 안내</span><p>슈팅 위치와 시간은 경기 기록을 기준으로 표시됩니다. 상대 구단주 정보가 일부 누락된 경기는 확인 가능한 기록만 제공합니다.</p></section>
     </main>
   )
 }
@@ -660,8 +660,8 @@ function RankerInsights({ rows, selected, positions, seasons }: { rows: RankerSt
   return (
     <div className="ranker-results">
       <div className="results-heading">
-        <div><span className="eyebrow">ANALYSIS RESULT</span><h2>랭커 데이터로 비교한 결과</h2><p>선택한 선수의 포지션별 20경기 평균 스탯입니다. 참여 경기 수가 많을수록 비교 표본이 큽니다.</p></div>
-        <span className="result-date">기준 {latestDate ? formatDate(latestDate) : '응답 시각'}</span>
+        <div><span className="eyebrow">COMPARISON RESULT</span><h2>상위 랭커 기준 비교 결과</h2><p>선택한 선수의 포지션별 20경기 평균 스탯입니다. 참여 경기 수가 많을수록 비교 표본이 큽니다.</p></div>
+        <span className="result-date">기준 {latestDate ? formatDate(latestDate) : '조회 시각'}</span>
       </div>
 
       <div className="ranker-summary-grid">
@@ -706,7 +706,7 @@ function RankerInsights({ rows, selected, positions, seasons }: { rows: RankerSt
             })}</tbody>
           </table>
         </div>
-        <p className="table-note">※ 수치는 넥슨 Open API가 제공하는 상위 랭커 경기 평균값이며, 개인 전적과는 다를 수 있습니다.</p>
+          <p className="table-note">※ 상위 랭커 경기 평균값이며, 개인 전적과는 다를 수 있습니다.</p>
       </section>
     </div>
   )
@@ -817,7 +817,7 @@ function RankersPage() {
     try {
       const players = selected.map((player) => ({ id: player.id, po: player.position }))
       const rows = getRankerRows(await api.getRankerStats(matchType, JSON.stringify(players)))
-      if (!rows.length) throw new Error('선택한 조건으로 조회된 랭커 데이터가 없습니다.')
+      if (!rows.length) throw new Error('선택한 조건으로 조회된 랭커 기록이 없습니다.')
       setResult(rows)
     } catch (reason: unknown) {
       setResult(null)
@@ -859,13 +859,13 @@ function RankersPage() {
             {!selected.length && <div className="picked-empty"><span>＋</span><p>위 검색창에서 선수를 추가하면<br />이곳에서 비교 목록을 확인할 수 있습니다.</p></div>}
           </div>
 
-          <button className="primary-button" type="submit" disabled={loading || metaLoading}>{loading ? '분석 중…' : '랭커 데이터 분석하기 ↗'}</button>
-          <p className="form-help">넥슨 Open API 기준 상위 랭커의 선수·포지션별 평균값입니다.</p>
+          <button className="primary-button" type="submit" disabled={loading || metaLoading}>{loading ? '분석 중…' : '랭커 비교 시작하기 ↗'}</button>
+          <p className="form-help">상위 랭커의 선수·포지션별 평균값으로 비교합니다.</p>
         </form>
 
         <div className="ranker-result-area">
           {error && <StatusMessage type="error" message={error} />}
-          {loading && <div className="ranker-loading"><span className="loader" /><strong>랭커 데이터를 정리하는 중입니다.</strong><p>선택한 선수의 포지션별 통계를 비교하고 있어요.</p></div>}
+          {loading && <div className="ranker-loading"><span className="loader" /><strong>랭커 비교 결과를 정리하는 중입니다.</strong><p>선택한 선수의 포지션별 기록을 비교하고 있어요.</p></div>}
           {!loading && !error && !result && <div className="ranker-welcome"><span className="welcome-mark">↗</span><span className="eyebrow">YOUR COMPARISON BOARD</span><h2>선수를 선택하면<br /><em>비교 결과가 나타납니다.</em></h2><div className="welcome-steps"><div><b>1</b><span>선수 검색</span></div><div><b>2</b><span>포지션 지정</span></div><div><b>3</b><span>결과 비교</span></div></div></div>}
           {!loading && !error && result && <RankerInsights rows={result} selected={selected} positions={positions} seasons={seasons} />}
         </div>
@@ -904,7 +904,7 @@ function MetadataPage() {
       ])
       setData({ matchtypes: asArray(matchtypes), divisions: asArray(divisions), seasons: asArray(seasons), positions: asArray(positions) })
     } catch (reason: unknown) {
-      setError(reason instanceof Error ? reason.message : '메타데이터를 불러오지 못했습니다.')
+      setError(reason instanceof Error ? reason.message : '게임 기준표를 불러오지 못했습니다.')
     } finally {
       setLoading(false)
     }
@@ -924,13 +924,13 @@ function MetadataPage() {
 
   return (
     <main className="utility-page metadata-page">
-      <section className="page-shell content-header"><span className="eyebrow">DATA CENTER / GUIDE</span><h1>게임을 이해하는<br /><em>기준표</em></h1><p>매치, 등급, 시즌, 포지션 정보를 이름과 이미지로 확인하세요. 랭커 분석에 필요한 선수 검색도 선수명으로 바로 시작할 수 있습니다.</p></section>
+      <section className="page-shell content-header"><span className="eyebrow">GAME GUIDE</span><h1>게임을 이해하는<br /><em>기준표</em></h1><p>매치, 등급, 시즌, 포지션 정보를 이름과 이미지로 확인하세요. 랭커 분석에 필요한 기준도 쉽게 찾을 수 있습니다.</p></section>
       <section className="page-shell metadata-grid">
         {metadataDefinitions.map((definition) => <button type="button" className={`metadata-card ${activeKey === definition.key ? 'is-active' : ''}`} key={definition.key} onClick={() => { setActiveKey(definition.key); setQuery('') }}><span className="feature-index">{definition.label}</span><strong>{loading ? '—' : formatNumber(data[definition.key]?.length)}</strong><p>{definition.description}</p></button>)}
       </section>
       <section className="page-shell metadata-table-section">
-        <div className="metadata-toolbar"><SectionTitle eyebrow={activeDefinition?.label.toUpperCase()} title={activeDefinition?.label ?? '메타데이터'} description="필요한 항목을 검색해서 바로 찾아보세요." /><label className="metadata-search"><span aria-hidden="true">⌕</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="이름 또는 번호 검색" aria-label="메타데이터 검색" /></label></div>
-        {loading && <StatusMessage type="loading" message="메타데이터를 불러오는 중입니다." />}
+        <div className="metadata-toolbar"><SectionTitle eyebrow={activeDefinition?.label.toUpperCase()} title={activeDefinition?.label ?? '게임 기준표'} description="필요한 항목을 검색해서 바로 찾아보세요." /><label className="metadata-search"><span aria-hidden="true">⌕</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="이름 또는 번호 검색" aria-label="게임 기준표 검색" /></label></div>
+        {loading && <StatusMessage type="loading" message="게임 기준표를 불러오는 중입니다." />}
         {!loading && error && <StatusMessage type="error" message={error} onRetry={() => void load()} />}
         {!loading && !error && !visibleItems.length && <StatusMessage type="empty" message="검색 조건에 맞는 항목이 없습니다." />}
         {!loading && !error && visibleItems.length > 0 && activeKey === 'seasons' && <div className="season-grid">{visibleItems.map((item, index) => { const season = item as SeasonMeta; return <article className="season-card" key={`${metadataCode(activeKey, item)}-${index}`}><div className="season-image">{season.seasonImg ? <img src={season.seasonImg} alt="" loading="lazy" /> : <span>FC</span>}</div><div><strong>{metadataLabel(activeKey, item)}</strong><small>SEASON {metadataCode(activeKey, item)}</small></div></article> })}</div>}
@@ -959,7 +959,7 @@ export default function App() {
         <Route path="/metadata" element={<MetadataPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
-      <footer className="site-footer"><div className="page-shell footer-inner"><span className="brand footer-brand"><span className="brand-mark">FC</span><span className="brand-slash">//</span>SCAN</span><span>FC//SCAN은 넥슨 Open API를 활용하는 비공식 서비스입니다.</span><span>DATA REFRESH / NEXON OPEN API</span></div></footer>
+      <footer className="site-footer"><div className="page-shell footer-inner"><span className="brand footer-brand"><span className="brand-mark">FC</span><span className="brand-slash">//</span>SCAN</span><span>FC//SCAN은 넥슨의 공식 서비스가 아닌 팬메이드 기록 분석 서비스입니다.</span><span>Data based on NEXON Open API</span></div></footer>
     </div>
   )
 }
