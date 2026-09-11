@@ -72,6 +72,14 @@ export const api = {
     return `${API_BASE}/images/players/${encodeURIComponent(String(id))}/action`
   },
 
+  getPlayerBaseActionImageUrl(id: number | string) {
+    const value = Number(id)
+    const baseId = Number.isSafeInteger(value) && value >= 1_000_000
+      ? String(value % 1_000_000)
+      : String(id)
+    return `${API_BASE}/images/players/${encodeURIComponent(baseId)}/action`
+  },
+
   getPlayerSummary(ouid: string) {
     return request<PlayerSummary>(`/players/${encodeURIComponent(ouid)}/summary`)
   },

@@ -89,6 +89,18 @@ function handlePlayerImageError(event: SyntheticEvent<HTMLImageElement>, playerI
   image.src = api.getPlayerBaseImageUrl(playerId)
 }
 
+function handlePlayerActionImageError(event: SyntheticEvent<HTMLImageElement>, playerId: number | string) {
+  const image = event.currentTarget
+  if (image.dataset.baseImageFallback === 'true') {
+    image.style.display = 'none'
+    image.parentElement?.classList.add('is-missing')
+    return
+  }
+
+  image.dataset.baseImageFallback = 'true'
+  image.src = api.getPlayerBaseActionImageUrl(playerId)
+}
+
 function averageRankerValue(rows: RankerStat[], key: string): number | null {
   const values = rows.map((row) => getRankerValue(row, key)).filter((value): value is number => value !== null)
   if (!values.length) return null
@@ -697,6 +709,7 @@ function SeasonBadge({ player, seasons, className = '' }: { player: PlayerMeta; 
 
 function PlayerSearchPage() {
   const [query, setQuery] = useState('')
+  const [submittedQuery, setSubmittedQuery] = useState('')
   const [results, setResults] = useState<PlayerMeta[]>([])
   const [seasons, setSeasons] = useState<SeasonMeta[]>([])
   const [selectedSeason, setSelectedSeason] = useState('all')
@@ -715,12 +728,14 @@ function PlayerSearchPage() {
       setError('검색할 선수 이름을 입력해 주세요.')
       setResults([])
       setSearched(false)
+      setSubmittedQuery('')
       return
     }
 
     setLoading(true)
     setError('')
     setSearched(true)
+    setSubmittedQuery(trimmedQuery)
     try {
       setResults(await api.searchPlayers(trimmedQuery, 24, selectedSeason === 'all' ? null : Number(selectedSeason)))
     } catch (reason: unknown) {
@@ -735,11 +750,11 @@ function PlayerSearchPage() {
     <main className="utility-page player-search-page">
       <section className="page-shell content-header"><span className="eyebrow">PLAYER SEARCH / SQUAD BUILDER</span><h1>찾고 싶은 선수를<br /><em>이름으로 검색하세요.</em></h1><p>같은 선수의 여러 시즌을 이미지와 함께 비교하고, 마음에 드는 카드는 랭커 분석으로 바로 넘겨볼 수 있습니다.</p><div className="player-search-controls"><form className="search-box player-search-box" onSubmit={submit}><span className="search-box-icon" aria-hidden="true">⌕</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="예: 호나우두, 음바페, 손흥민" aria-label="선수 이름 검색" /><button type="submit">선수 검색 <span aria-hidden="true">↗</span></button></form><label className="select-wrap">시즌 필터<select value={selectedSeason} onChange={(event) => setSelectedSeason(event.target.value)}><option value="all">전체 시즌</option>{seasons.map((season, index) => { const id = asNumber(season.seasonId, -1); return id >= 0 ? <option key={`${id}-${index}`} value={id}>{asString(season.className, `시즌 ${id}`)}</option> : null })}</select></label></div></section>
       <section className="page-shell player-results-section">
-        <div className="results-section-heading"><div><span className="eyebrow">SEARCH RESULTS</span><h2>{searched ? `'${query.trim()}' 검색 결과` : '선수 카드를 찾아보세요'}</h2></div>{searched && <span>{results.length}개 결과</span>}</div>
+        <div className="results-section-heading"><div><span className="eyebrow">SEARCH RESULTS</span><h2>{searched ? `'${submittedQuery}' 검색 결과` : '선수 카드를 찾아보세요'}</h2></div>{searched && <span>{results.length}개 결과</span>}</div>
         {loading && <StatusMessage type="loading" message="선수 카드를 찾는 중입니다." />}
         {!loading && error && <StatusMessage type="error" message={error} />}
         {!loading && !error && searched && !results.length && <StatusMessage type="empty" message="검색 결과가 없습니다. 선수 이름을 조금 다르게 입력해 보세요." />}
-        {!loading && !error && results.length > 0 && <div className="player-card-grid">{results.map((player) => <article className="player-card" key={player.id}><Link className="player-card-image-link" to={`/player-card/${player.id}?playerName=${encodeURIComponent(player.name)}`} aria-label={`${player.name} 선수 상세 보기`}><div className="player-card-image"><SeasonBadge player={player} seasons={seasons} className="player-card-season-badge" /><img src={api.getPlayerImageUrl(player.id)} alt="" loading="lazy" onError={(event) => handlePlayerImageError(event, player.id)} /><span className="player-card-fallback">{player.name.slice(0, 1)}</span></div></Link><div className="player-card-body"><h3>{player.name}</h3><p>시즌 카드와 랭커 지표를 확인하세요.</p><div className="player-card-actions"><Link className="card-action" to={`/player-card/${player.id}?playerName=${encodeURIComponent(player.name)}`}>선수 상세 <span>↗</span></Link><Link className="card-action" to={`/rankers?playerId=${player.id}&playerName=${encodeURIComponent(player.name)}`}>랭커 비교 <span>↗</span></Link></div></div></article>)}</div>}
+        {!loading && !error && results.length > 0 && <div className="player-card-grid">{results.map((player) => <article className="player-card" key={player.id}><Link className="player-card-image-link" to={`/player-card/${player.id}?playerName=${encodeURIComponent(player.name)}`} aria-label={`${player.name} 선수 상세 보기`}><div className="player-card-image"><SeasonBadge player={player} seasons={seasons} className="player-card-season-badge" /><img src={api.getPlayerActionImageUrl(player.id)} alt={`${player.name} 액션샷`} loading="lazy" onError={(event) => handlePlayerActionImageError(event, player.id)} /><span className="player-card-fallback">{player.name.slice(0, 1)}</span></div></Link><div className="player-card-body"><h3>{player.name}</h3><p>시즌 카드와 랭커 지표를 확인하세요.</p><div className="player-card-actions"><Link className="card-action" to={`/player-card/${player.id}?playerName=${encodeURIComponent(player.name)}`}>선수 상세 <span>↗</span></Link><Link className="card-action" to={`/rankers?playerId=${player.id}&playerName=${encodeURIComponent(player.name)}`}>랭커 비교 <span>↗</span></Link></div></div></article>)}</div>}
         {!searched && <div className="player-search-guide"><span className="guide-symbol">⌕</span><strong>선수 이름을 입력하면<br />시즌별 카드가 나타납니다.</strong><p>선수 목록을 기준으로 시즌별 카드를 찾아드립니다.</p></div>}
       </section>
     </main>
