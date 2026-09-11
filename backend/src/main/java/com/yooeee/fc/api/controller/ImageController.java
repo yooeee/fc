@@ -28,10 +28,19 @@ public class ImageController {
     @GetMapping("/players/{playerId}")
     public ResponseEntity<byte[]> playerImage(
             @PathVariable @NotBlank @Pattern(regexp = "\\d{1,12}") String playerId) {
+        return imageResponse(service.getPlayerImage(playerId));
+    }
+
+    @GetMapping("/players/{playerId}/action")
+    public ResponseEntity<byte[]> playerActionImage(
+            @PathVariable @NotBlank @Pattern(regexp = "\\d{1,12}") String playerId) {
+        return imageResponse(service.getPlayerActionImage(playerId));
+    }
+
+    private ResponseEntity<byte[]> imageResponse(byte[] image) {
         return ResponseEntity.ok()
                 .contentType(MediaType.IMAGE_PNG)
                 .cacheControl(CacheControl.maxAge(Duration.ofHours(6)).cachePublic())
-                .body(service.getPlayerImage(playerId));
+                .body(image);
     }
 }
-
