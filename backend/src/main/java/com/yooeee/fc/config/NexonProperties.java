@@ -9,6 +9,7 @@ public class NexonProperties {
     private String apiKey = "";
     private String imageBaseUrl = "https://fco.dn.nexoncdn.co.kr";
     private long metadataCacheSeconds = 3600;
+    private long requestIntervalMillis = 400;
 
     public String getBaseUrl() {
         return baseUrl;
@@ -40,5 +41,13 @@ public class NexonProperties {
 
     public void setMetadataCacheSeconds(long metadataCacheSeconds) {
         this.metadataCacheSeconds = metadataCacheSeconds;
+    }
+
+    public long getRequestIntervalMillis() {
+        return requestIntervalMillis;
+    }
+
+    public void setRequestIntervalMillis(long requestIntervalMillis) {
+        this.requestIntervalMillis = requestIntervalMillis;
     }
 }

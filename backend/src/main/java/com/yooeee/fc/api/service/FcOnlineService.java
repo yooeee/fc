@@ -8,6 +8,7 @@ import org.springframework.util.MultiValueMap;
 
 import java.time.Duration;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 
 @Service
@@ -23,6 +24,11 @@ public class FcOnlineService {
     private final NexonApiClient apiClient;
     private final NexonProperties properties;
     private final TtlCache<JsonNode> metadataCache = new TtlCache<>();
+    private final TtlCache<JsonNode> searchCache = new TtlCache<>();
+    private final TtlCache<JsonNode> summaryCache = new TtlCache<>();
+    private final TtlCache<JsonNode> matchesCache = new TtlCache<>();
+    private final TtlCache<JsonNode> matchDetailCache = new TtlCache<>();
+    private final TtlCache<JsonNode> rankerStatsCache = new TtlCache<>();
 
     public FcOnlineService(NexonApiClient apiClient, NexonProperties properties) {
         this.apiClient = apiClient;
@@ -30,7 +36,9 @@ public class FcOnlineService {
     }
 
     public JsonNode searchUser(String nickname) {
-        return apiClient.get("/fconline/v1/id", params("nickname", nickname));
+        String cacheKey = "nickname:" + nickname.trim().toLowerCase(Locale.ROOT);
+        return searchCache.get(cacheKey, Duration.ofMinutes(1),
+                () -> apiClient.get("/fconline/v1/id", params("nickname", nickname)));
     }
 
     public JsonNode getBasic(String ouid) {
@@ -42,11 +50,13 @@ public class FcOnlineService {
     }
 
     public JsonNode getSummary(String ouid) {
-        Map<String, JsonNode> summary = new LinkedHashMap<>();
-        summary.put("ouid", com.fasterxml.jackson.databind.node.TextNode.valueOf(ouid));
-        summary.put("basic", getBasic(ouid));
-        summary.put("maxDivision", getMaxDivision(ouid));
-        return new com.fasterxml.jackson.databind.ObjectMapper().valueToTree(summary);
+        return summaryCache.get("summary:" + ouid, Duration.ofMinutes(1), () -> {
+            Map<String, JsonNode> summary = new LinkedHashMap<>();
+            summary.put("ouid", com.fasterxml.jackson.databind.node.TextNode.valueOf(ouid));
+            summary.put("basic", getBasic(ouid));
+            summary.put("maxDivision", getMaxDivision(ouid));
+            return new com.fasterxml.jackson.databind.ObjectMapper().valueToTree(summary);
+        });
     }
 
     public JsonNode getMatches(String ouid, int matchType, int offset, int limit) {
@@ -55,7 +65,9 @@ public class FcOnlineService {
         params.add("matchtype", String.valueOf(matchType));
         params.add("offset", String.valueOf(Math.max(offset, 0)));
         params.add("limit", String.valueOf(Math.min(Math.max(limit, 1), 100)));
-        return apiClient.get("/fconline/v1/user/match", params);
+        String cacheKey = "matches:" + ouid + ":" + matchType + ":" + offset + ":" + limit;
+        return matchesCache.get(cacheKey, Duration.ofSeconds(30),
+                () -> apiClient.get("/fconline/v1/user/match", params));
     }
 
     public JsonNode getTrades(String tradeType, int offset, int limit) {
@@ -67,14 +79,16 @@ public class FcOnlineService {
     }
 
     public JsonNode getMatchDetail(String matchId) {
-        return apiClient.get("/fconline/v1/match-detail", params("matchid", matchId));
+        return matchDetailCache.get("match-detail:" + matchId, Duration.ofMinutes(10),
+                () -> apiClient.get("/fconline/v1/match-detail", params("matchid", matchId)));
     }
 
     public JsonNode getRankerStats(int matchType, String players) {
         MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
         params.add("matchtype", String.valueOf(matchType));
         params.add("players", players);
-        return apiClient.get("/fconline/v1/ranker-stats", params);
+        return rankerStatsCache.get("ranker:" + matchType + ":" + players, Duration.ofSeconds(30),
+                () -> apiClient.get("/fconline/v1/ranker-stats", params));
     }
 
     public JsonNode getMetadata(String type) {

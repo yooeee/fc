@@ -10,7 +10,7 @@ public class TtlCache<T> {
 
     private final Map<String, Entry<T>> entries = new ConcurrentHashMap<>();
 
-    public T get(String key, Duration ttl, Supplier<T> loader) {
+    public synchronized T get(String key, Duration ttl, Supplier<T> loader) {
         Entry<T> cached = entries.get(key);
         if (cached != null && cached.expiresAt().isAfter(Instant.now())) {
             return cached.value();

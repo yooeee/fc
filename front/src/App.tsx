@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import Header from './components/Header'
 import MatchCard from './components/MatchCard'
@@ -111,16 +111,15 @@ function PlayerPage() {
   const [matchesLoading, setMatchesLoading] = useState(true)
   const [error, setError] = useState('')
   const [matchesError, setMatchesError] = useState('')
+  const matchRequestVersion = useRef(0)
   const stateNickname = (location.state as { nickname?: string } | null)?.nickname
 
   async function loadSummary() {
     setLoading(true)
     setError('')
     try {
-      const [playerSummary, metadata] = await Promise.all([
-        api.getPlayerSummary(ouid),
-        api.getMetadata('matchtypes').catch(() => fallbackMatchTypes),
-      ])
+      const playerSummary = await api.getPlayerSummary(ouid)
+      const metadata = await api.getMetadata('matchtypes').catch(() => fallbackMatchTypes)
       const types = asArray(metadata) as MatchType[]
       setSummary(playerSummary)
       if (types.length) {
@@ -136,22 +135,41 @@ function PlayerPage() {
   }
 
   async function loadMatches() {
+    const requestVersion = ++matchRequestVersion.current
     setMatchesLoading(true)
     setMatchesError('')
     try {
-      const ids = getMatchIdList(await api.getMatchIds(ouid, selectedMatchType, 12))
-      const details = await Promise.all(ids.slice(0, 10).map((id) => api.getMatchDetail(id)))
+      const ids = getMatchIdList(await api.getMatchIds(ouid, selectedMatchType, 10))
+      if (requestVersion !== matchRequestVersion.current) return
+      const details: MatchDetail[] = []
+      for (const id of ids.slice(0, 10)) {
+        if (requestVersion !== matchRequestVersion.current) return
+        try {
+          details.push(await api.getMatchDetail(id))
+        } catch {
+          // 일부 매치 상세가 만료된 경우 나머지 경기 기록은 계속 표시한다.
+        }
+        if (requestVersion !== matchRequestVersion.current) return
+      }
       setMatches(details)
+      if (ids.length > 0 && details.length === 0) {
+        throw new Error('경기 상세 데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.')
+      }
     } catch (reason: unknown) {
+      if (requestVersion !== matchRequestVersion.current) return
       setMatches([])
       setMatchesError(reason instanceof Error ? reason.message : '매치 기록을 불러오지 못했습니다.')
     } finally {
-      setMatchesLoading(false)
+      if (requestVersion === matchRequestVersion.current) setMatchesLoading(false)
     }
   }
 
   useEffect(() => { void loadSummary() }, [ouid])
-  useEffect(() => { void loadMatches() }, [ouid, selectedMatchType])
+  useEffect(() => {
+    if (loading || !summary) return
+    void loadMatches()
+    return () => { matchRequestVersion.current += 1 }
+  }, [ouid, selectedMatchType, summary, loading])
 
   const basic = summary?.basic ?? {}
   const nickname = asString(basic.nickname, stateNickname ?? '구단주')

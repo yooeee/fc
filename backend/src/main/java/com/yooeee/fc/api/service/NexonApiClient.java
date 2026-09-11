@@ -22,6 +22,8 @@ public class NexonApiClient {
 
     private final RestTemplate restTemplate;
     private final NexonProperties properties;
+    private final Object requestLock = new Object();
+    private long lastRequestAt;
 
     public NexonApiClient(RestTemplate restTemplate, NexonProperties properties) {
         this.restTemplate = restTemplate;
@@ -47,14 +49,42 @@ public class NexonApiClient {
         headers.setAccept(java.util.List.of(MediaType.APPLICATION_JSON));
 
         try {
-            ResponseEntity<JsonNode> response = restTemplate.exchange(
-                    uri, HttpMethod.GET, new HttpEntity<>(headers), JsonNode.class);
+            ResponseEntity<JsonNode> response = exchangeWithThrottle(
+                    uri, new HttpEntity<>(headers));
             return response.getBody();
         } catch (HttpStatusCodeException exception) {
             throw mapException(exception);
         } catch (Exception exception) {
             throw new ApiException(org.springframework.http.HttpStatus.BAD_GATEWAY,
                     "넥슨 API에 연결할 수 없습니다.");
+        }
+    }
+
+    private ResponseEntity<JsonNode> exchangeWithThrottle(URI uri, HttpEntity<?> request) {
+        synchronized (requestLock) {
+            waitForRequestInterval();
+            try {
+                return restTemplate.exchange(uri, HttpMethod.GET, request, JsonNode.class);
+            } finally {
+                lastRequestAt = System.currentTimeMillis();
+            }
+        }
+    }
+
+    private void waitForRequestInterval() {
+        long intervalMillis = Math.max(properties.getRequestIntervalMillis(), 0);
+        long elapsedMillis = System.currentTimeMillis() - lastRequestAt;
+        long waitMillis = intervalMillis - elapsedMillis;
+        if (waitMillis <= 0) {
+            return;
+        }
+
+        try {
+            Thread.sleep(waitMillis);
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+            throw new ApiException(org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE,
+                    "넥슨 API 요청을 준비하는 중 중단되었습니다.");
         }
     }
 

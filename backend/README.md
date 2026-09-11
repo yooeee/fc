@@ -49,3 +49,5 @@ sudo systemctl enable --now fc-backend
 ```
 
 API 키가 없으면 `/api/health`는 정상이어도 전적 API는 오류를 반환합니다.
+
+넥슨 API 호출은 기본 400ms 간격으로 직렬화하고 검색·요약·매치 응답을 짧게 메모리 캐시합니다. `nexon.api.request-interval-millis`로 간격을 조정할 수 있지만, 이 값이 넥슨 계정의 호출 한도를 늘리지는 않습니다.
