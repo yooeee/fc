@@ -216,14 +216,14 @@ function HomePage() {
             <div className="hero-footnote"><span>↳</span> 닉네임은 FC 온라인 구단주명과 정확히 일치해야 합니다.</div>
           </div>
           <div className="hero-panel" aria-label="FC 스캔 이용 흐름">
-            <div className="panel-header"><span>FC//SCAN</span><span className="panel-status">LIVE RECORDS</span></div>
+            <div className="panel-header"><span>FC SCAN</span><span className="panel-status">LIVE RECORDS</span></div>
             <div className="panel-main-copy"><span>RECORD / FORM / PLAYER</span><strong>전적부터 슈팅까지<br />한눈에 확인하세요.</strong></div>
             <div className="hero-path-list">
               <div><b>01</b><span>구단주 검색</span><i>기본 정보와 등급</i></div>
               <div><b>02</b><span>경기 흐름 확인</span><i>최근 매치 지표</i></div>
               <div><b>03</b><span>선수 비교</span><i>랭커 평균 스탯</i></div>
             </div>
-             <div className="panel-bottom"><span>한눈에 보는 FC 경기 기록</span><span>FC//SCAN</span></div>
+             <div className="panel-bottom"><span>한눈에 보는 FC 경기 기록</span><span>FC SCAN</span></div>
           </div>
         </div>
       </section>
@@ -959,7 +959,7 @@ export default function App() {
         <Route path="/metadata" element={<MetadataPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
-      <footer className="site-footer"><div className="page-shell footer-inner"><span className="brand footer-brand"><span className="brand-mark">FC</span><span className="brand-slash">//</span>SCAN</span><span>FC//SCAN은 넥슨의 공식 서비스가 아닌 팬메이드 기록 분석 서비스입니다.</span><span>Data based on NEXON Open API</span></div></footer>
+      <footer className="site-footer"><div className="page-shell footer-inner"><span className="brand footer-brand"><span className="brand-mark">FC</span><span>SCAN</span></span><span>FC SCAN은 넥슨의 공식 서비스가 아닌 팬메이드 기록 분석 서비스입니다.</span><span>Data based on NEXON Open API</span></div></footer>
     </div>
   )
 }

@@ -1,4 +1,4 @@
-# FC//SCAN front
+# FC SCAN front
 
 React + Vite front-end for the FC Online statistics search service.
 

@@ -1,4 +1,4 @@
-# FC//SCAN
+# FC SCAN
 
 FC 온라인 구단주 전적 검색 서비스입니다. 넥슨 Open API를 Spring Boot 백엔드에서 안전하게 호출하고, React 화면에서 반응형으로 제공합니다.
 

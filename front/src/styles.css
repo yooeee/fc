@@ -32,7 +32,6 @@ button { cursor: pointer; }
 .header-inner { width: min(1320px, calc(100% - 48px)); height: 100%; margin: 0 auto; display: flex; align-items: center; gap: 42px; }
 .brand { display: inline-flex; align-items: center; gap: 4px; color: var(--ink); font-size: 17px; font-weight: 700; letter-spacing: -.06em; white-space: nowrap; }
 .brand-mark { display: inline-grid; place-items: center; min-width: 32px; height: 24px; padding: 0 5px; color: #000; background: var(--green); font-size: 13px; letter-spacing: -.08em; }
-.brand-slash { color: var(--green-dark); }
 .main-nav { display: flex; align-items: center; gap: 28px; height: 100%; }
 .main-nav a { position: relative; display: inline-flex; align-items: center; height: 100%; color: var(--body); font-size: 14px; font-weight: 600; transition: color 120ms ease; }
 .main-nav a::after { position: absolute; right: 0; bottom: 0; left: 0; height: 3px; background: var(--green); content: ''; transform: scaleX(0); transform-origin: left; transition: transform 120ms ease; }

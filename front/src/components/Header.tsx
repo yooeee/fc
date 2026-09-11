@@ -19,7 +19,6 @@ export default function Header() {
       <div className="header-inner">
         <Link className="brand" to="/" onClick={() => setMenuOpen(false)}>
           <span className="brand-mark">FC</span>
-          <span className="brand-slash">//</span>
           <span>SCAN</span>
         </Link>
 
