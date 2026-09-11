@@ -25,8 +25,9 @@ public class MetadataController {
 
     @GetMapping("/players/search")
     public JsonNode searchPlayers(@RequestParam @NotBlank String query,
-                                  @RequestParam(defaultValue = "8") @Min(1) @Max(24) int limit) {
-        return service.searchPlayers(query, limit);
+                                  @RequestParam(defaultValue = "8") @Min(1) @Max(24) int limit,
+                                  @RequestParam(required = false) Integer seasonId) {
+        return service.searchPlayers(query, limit, seasonId);
     }
 
     @GetMapping("/players/lookup")
@@ -39,3 +40,4 @@ public class MetadataController {
         return service.getMetadata(type);
     }
 }
+

@@ -33,6 +33,7 @@ public class FcOnlineService {
     private final TtlCache<JsonNode> matchDetailCache = new TtlCache<>();
     private final TtlCache<JsonNode> rankerStatsCache = new TtlCache<>();
     private final TtlCache<byte[]> playerImageCache = new TtlCache<>();
+    private final TtlCache<byte[]> playerActionImageCache = new TtlCache<>();
 
     public FcOnlineService(NexonApiClient apiClient, NexonProperties properties) {
         this.apiClient = apiClient;
@@ -110,6 +111,10 @@ public class FcOnlineService {
     }
 
     public JsonNode searchPlayers(String query, int limit) {
+        return searchPlayers(query, limit, null);
+    }
+
+    public JsonNode searchPlayers(String query, int limit, Integer seasonId) {
         String normalizedQuery = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
         int safeLimit = Math.min(Math.max(limit, 1), 24);
         com.fasterxml.jackson.databind.node.ArrayNode result = com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.arrayNode();
@@ -125,6 +130,10 @@ public class FcOnlineService {
 
         for (JsonNode player : players) {
             String name = player.path("name").asText("");
+            long playerId = player.path("id").asLong(-1);
+            if (seasonId != null && (playerId < 0 || playerId / 1_000_000 != seasonId)) {
+                continue;
+            }
             if (name.toLowerCase(Locale.ROOT).contains(normalizedQuery)) {
                 result.add(player);
                 if (result.size() >= safeLimit) {
@@ -161,6 +170,17 @@ public class FcOnlineService {
 
         String imagePath = "/live/externalAssets/common/players/p" + normalizedPlayerId + ".png";
         return playerImageCache.get("player-image:" + normalizedPlayerId, Duration.ofHours(6),
+                () -> apiClient.getImage(imagePath));
+    }
+
+    public byte[] getPlayerActionImage(String playerId) {
+        String normalizedPlayerId = playerId == null ? "" : playerId.trim();
+        if (!normalizedPlayerId.matches("\\d{1,12}")) {
+            throw new IllegalArgumentException("선수 이미지 ID가 올바르지 않습니다.");
+        }
+
+        String imagePath = "/live/externalAssets/common/playersAction/p" + normalizedPlayerId + ".png";
+        return playerActionImageCache.get("player-action-image:" + normalizedPlayerId, Duration.ofHours(6),
                 () -> apiClient.getImage(imagePath));
     }
 
