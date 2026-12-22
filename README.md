@@ -6,6 +6,8 @@ FC 온라인 구단주 전적 검색 서비스입니다. 넥슨 Open API를 Spri
 
 - `front`: React + Vite + TypeScript
 - `backend`: Spring Boot 3 + Java 17
+- `league`: 친구 리그 "맞대결" 디자인 미리보기 (React + Vite, 예시 데이터)
+- `docs`: `league` 빌드 결과, GitHub Pages로 배포
 
 ## 제공 기능
 
